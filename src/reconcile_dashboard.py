@@ -138,6 +138,7 @@ def compute(data="data"):
     r.update(hedging(data))
     r.update(facility(data))
     r.update(cash_pool(data))
+    r.update(controls(data))
     return r
 
 
@@ -319,6 +320,38 @@ def cash_pool(data):
     g = (pl.groupby("PositionDate")["Reported_CHF"].sum() - pl.groupby("PositionDate")["Actual_CHF"].sum())
     r["pl_outage_gap_max_chf"], r["pl_outage_gap_date"] = g.max(), g.idxmax().date().isoformat()
     r["stale_mornings_share"] = rep.groupby("PositionDate")["Stale"].any().mean()
+    return r
+
+
+def controls(data):
+    """Bank access, onboarding and control matrix figures, recomputed with pandas."""
+    data = Path(data)
+    rd = lambda name, dates=(): pd.read_csv(data / f"{name}.csv", parse_dates=list(dates))
+    ppl = rd("DimPerson", ["LeaveDate"])
+    sig = rd("FactSignatory", ["ValidTo"])
+    eb = rd("FactEBankingUser", ["ActiveFrom", "ActiveTo"])
+    onb = rd("FactOnboarding")
+    ctl = rd("DimControl").set_index("ControlID")
+    tst = rd("FactControlTest", ["QuarterEnd"])
+    asof = rd("FactStatementArrival", ["StatementDate"])["StatementDate"].max()
+    r = {}
+    m = sig.merge(ppl, on="PersonID")
+    m = m[m["LeaveDate"].notna() & (m["LeaveDate"] <= asof) & (m["ValidTo"].isna() | (m["ValidTo"] > asof))]
+    r["leaver_mandates_open"] = len(m)
+    r["leaver_days_since"] = int((asof - m["LeaveDate"]).dt.days.max())
+    act = eb[(eb["ActiveFrom"] <= asof) & (eb["ActiveTo"].isna() | (eb["ActiveTo"] > asof))]
+    r["sod_conflicts"] = int((act.groupby(["BankKey", "PersonID"])["Rights"].nunique() > 1).sum())
+    mx, se = onb[onb["NewEntityKey"] == "SIG-MX01"], onb[onb["NewEntityKey"] == "SIG-SE01"]
+    r["onboarding_mx_kyc_days_late"] = mx.loc[mx["Step"] == "KYC approved", "DaysLate"].iloc[0]
+    r["onboarding_mx_open_steps"] = int((mx["Status"] == "Open").sum())
+    r["onboarding_se_max_days_late"] = se["DaysLate"].max()
+    q3 = tst[tst["QuarterEnd"] == "2026-09-30"]
+    exc = q3[q3["Exceptions"] > 0]
+    r["controls_tested_q3_2026"] = len(q3)
+    r["controls_exceptions_q3_2026"] = len(exc)
+    r["key_controls_exceptions_q3_2026"] = int((exc["ControlID"].map(ctl["KeyControl"]) == "Yes").sum())
+    r["control_tests_with_exceptions"] = int((tst["Exceptions"] > 0).sum())
+    r["tc12_breach_days"] = int(tst.loc[tst["ControlID"] == "TC-12", "Exceptions"].sum())
     return r
 
 def main():

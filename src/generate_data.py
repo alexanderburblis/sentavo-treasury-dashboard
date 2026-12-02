@@ -17,7 +17,8 @@ Tables: dimensions, daily positions, deals, fees, issues, spreads, the 13-week
 cash forecast, a monthly treasury P&L (actual, budget, Q1 and Q2 reforecasts),
 a user-to-entity table for row-level security, the FX hedging programme
 (src/fx_hedging.py), the credit facility with its covenant pack (src/facility.py) and
-the cash pool with the bank statement monitor (src/cash_pool.py).
+the cash pool with the bank statement monitor (src/cash_pool.py), and bank access,
+onboarding and the treasury control matrix (src/controls.py).
 """
 
 from pathlib import Path
@@ -679,6 +680,10 @@ tables = {
     **facility_tables,
     **cash_pool_tables,
 }
+
+# Bank access, onboarding and the control matrix (src/controls.py): tested from the tables above
+from controls import build as build_controls
+tables.update(build_controls(SEED, DAYS, AS_OF, tables))
 
 about = pd.DataFrame({"About this dataset": [
     "Synthetic dataset for a FICTIONAL company: Sentavo Industrial Group AG.",

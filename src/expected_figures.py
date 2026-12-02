@@ -115,6 +115,18 @@ EXPECTED = {
     "pl_outage_gap_max_chf":        (1.49e6, 0.005e6, "{:,.0f}"),
     "pl_outage_gap_date":           ("2026-09-28", None, "{}"),
     "stale_mornings_share":         (0.19, 0.005, "{:.0%}"),
+    # Bank access, onboarding and the control matrix
+    "leaver_mandates_open":         (2, 0, "{}"),
+    "leaver_days_since":            (61, 0, "{}"),
+    "sod_conflicts":                (0, 0, "{}"),
+    "onboarding_mx_kyc_days_late":  (76, 0, "{}"),
+    "onboarding_mx_open_steps":     (2, 0, "{}"),
+    "onboarding_se_max_days_late":  (2, 0, "{}"),
+    "controls_tested_q3_2026":      (12, 0, "{}"),
+    "controls_exceptions_q3_2026":  (4, 0, "{}"),
+    "key_controls_exceptions_q3_2026": (2, 0, "{}"),
+    "control_tests_with_exceptions": (11, 0, "{}"),
+    "tc12_breach_days":             (42, 0, "{}"),
 }
 
 

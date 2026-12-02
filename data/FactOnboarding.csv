@@ -1,0 +1,19 @@
+NewEntityKey,NewEntityName,Country,Currency,BankKey,StepNo,Step,PlannedDate,ActualDate,Status,Note,DaysLate,Owner
+SIG-SE01,Sentavo Nordic AB,SE,SEK,B03,1,Bank selected,2026-03-02,2026-03-02,Done,,0.0,Group Treasury
+SIG-SE01,Sentavo Nordic AB,SE,SEK,B03,2,Account opening request sent,2026-03-07,2026-03-07,Done,,0.0,Group Treasury
+SIG-SE01,Sentavo Nordic AB,SE,SEK,B03,3,KYC documents submitted,2026-03-17,2026-03-19,Done,,2.0,Group Treasury
+SIG-SE01,Sentavo Nordic AB,SE,SEK,B03,4,KYC approved,2026-04-06,2026-04-07,Done,,1.0,Group Treasury
+SIG-SE01,Sentavo Nordic AB,SE,SEK,B03,5,Account opened,2026-04-16,2026-04-18,Done,,2.0,Group Treasury
+SIG-SE01,Sentavo Nordic AB,SE,SEK,B03,6,Signatories registered,2026-04-21,2026-04-21,Done,,0.0,Treasury Systems
+SIG-SE01,Sentavo Nordic AB,SE,SEK,B03,7,eBanking users set up,2026-04-26,2026-04-27,Done,,1.0,Treasury Systems
+SIG-SE01,Sentavo Nordic AB,SE,SEK,B03,8,Statements connected to TMS (camt.053),2026-05-06,2026-05-07,Done,,1.0,Treasury Systems
+SIG-SE01,Sentavo Nordic AB,SE,SEK,B03,9,Payment test completed,2026-05-11,2026-05-13,Done,,2.0,Treasury Systems
+SIG-MX01,Sentavo México S.A. de C.V.,MX,MXN,B02,1,Bank selected,2026-05-18,2026-05-18,Done,,0.0,Group Treasury
+SIG-MX01,Sentavo México S.A. de C.V.,MX,MXN,B02,2,Account opening request sent,2026-05-23,2026-05-23,Done,,0.0,Group Treasury
+SIG-MX01,Sentavo México S.A. de C.V.,MX,MXN,B02,3,KYC documents submitted,2026-06-02,2026-06-02,Done,Bank re-requested the register extract and UBO declaration twice,0.0,Group Treasury
+SIG-MX01,Sentavo México S.A. de C.V.,MX,MXN,B02,4,KYC approved,2026-06-22,2026-09-06,Done,,76.0,Group Treasury
+SIG-MX01,Sentavo México S.A. de C.V.,MX,MXN,B02,5,Account opened,2026-07-02,2026-09-17,Done,,77.0,Group Treasury
+SIG-MX01,Sentavo México S.A. de C.V.,MX,MXN,B02,6,Signatories registered,2026-07-07,2026-09-20,Done,,75.0,Treasury Systems
+SIG-MX01,Sentavo México S.A. de C.V.,MX,MXN,B02,7,eBanking users set up,2026-07-12,2026-09-25,Done,,75.0,Treasury Systems
+SIG-MX01,Sentavo México S.A. de C.V.,MX,MXN,B02,8,Statements connected to TMS (camt.053),2026-07-22,,Open,,70.0,Treasury Systems
+SIG-MX01,Sentavo México S.A. de C.V.,MX,MXN,B02,9,Payment test completed,2026-07-27,,Open,,65.0,Treasury Systems

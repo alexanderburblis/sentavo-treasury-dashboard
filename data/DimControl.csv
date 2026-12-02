@@ -1,0 +1,13 @@
+ControlID,Area,Description,Frequency,Owner,KeyControl,Assertion,TestBasis
+TC-01,Cash & banks,End-of-day statements are received for every bank account; gaps of three or more days are escalated,Daily,Treasury Analyst,Yes,Completeness,Data
+TC-02,Cash & banks,The daily cash position is reviewed and signed off by 09:00,Daily,Treasury Manager,No,Existence,Sample
+TC-03,Cash & banks,Bank accounts are reconciled to the general ledger each month and reviewed,Monthly,Group Accounting,Yes,Existence,Sample
+TC-04,Payments,No eBanking user can both create and approve payments at the same bank,Quarterly,Treasury Manager,Yes,Authorisation,Data
+TC-05,Bank access,Bank mandates are checked against HR leavers each quarter; leavers are removed within 10 business days,Quarterly,Group Treasurer,Yes,Authorisation,Data
+TC-06,Bank access,eBanking access of leavers is removed within 5 business days,Quarterly,Treasury Manager,Yes,Authorisation,Data
+TC-07,Intercompany,Intercompany pool positions stay within approved limits; breaches are escalated,Daily,Treasury Analyst,No,Valuation,Data
+TC-08,FX,FX hedge cover stays within the policy corridor at each month-end,Monthly,Treasury Manager,No,Presentation,Data
+TC-09,Debt & guarantees,Guarantees expiring within 30 days have a renewal or release request,Monthly,Treasury Analyst,No,Completeness,Data
+TC-10,Debt & guarantees,The covenant calculation is reviewed and tied to source before submission,Quarterly,Group Treasurer,Yes,Accuracy,Sample
+TC-11,Bank access,New bank accounts are opened only with Group Treasury approval,Per event,Group Treasurer,Yes,Authorisation,Sample
+TC-12,Counterparty,Bank exposure stays within counterparty limits; breaches are escalated,Daily,Treasury Analyst,No,Valuation,Data

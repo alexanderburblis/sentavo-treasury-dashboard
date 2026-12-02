@@ -106,6 +106,7 @@ def compute(con):
     r.update(hedging(con))
     r.update(facility(con))
     r.update(cash_pool(con))
+    r.update(controls(con))
     return r
 
 
@@ -199,6 +200,23 @@ def cash_pool(con):
     r["pl_outage_gap_max_chf"], r["pl_outage_gap_date"] = gap, d.isoformat()
     r["stale_mornings_share"] = one(
         "SELECT AVG(CASE WHEN StaleAccounts > 0 THEN 1.0 ELSE 0.0 END) FROM v_position_gap_daily")[0]
+    return r
+
+
+def controls(con):
+    """Bank access, onboarding and control matrix figures, from SQL only."""
+    one = lambda q: con.execute(q).fetchone()
+    r = {}
+    r["leaver_mandates_open"], r["leaver_days_since"] = one("SELECT COUNT(*), MAX(DaysSinceLeaving) FROM v_leaver_mandates")
+    r["sod_conflicts"] = one("SELECT COUNT(*) FROM v_ebanking_sod")[0]
+    r["onboarding_mx_kyc_days_late"] = one(
+        "SELECT DaysLate FROM FactOnboarding WHERE NewEntityKey = 'SIG-MX01' AND Step = 'KYC approved'")[0]
+    r["onboarding_mx_open_steps"] = one("SELECT Steps - StepsDone FROM v_onboarding_status WHERE NewEntityKey = 'SIG-MX01'")[0]
+    r["onboarding_se_max_days_late"] = one("SELECT MaxDaysLate FROM v_onboarding_status WHERE NewEntityKey = 'SIG-SE01'")[0]
+    r["controls_tested_q3_2026"], r["controls_exceptions_q3_2026"], r["key_controls_exceptions_q3_2026"] = one(
+        "SELECT Tested, WithExceptions, KeyWithExceptions FROM v_control_summary WHERE QuarterEnd = DATE '2026-09-30'")
+    r["control_tests_with_exceptions"] = one("SELECT SUM(WithExceptions) FROM v_control_summary")[0]
+    r["tc12_breach_days"] = one("SELECT SUM(Exceptions) FROM FactControlTest WHERE ControlID = 'TC-12'")[0]
     return r
 
 def main():
