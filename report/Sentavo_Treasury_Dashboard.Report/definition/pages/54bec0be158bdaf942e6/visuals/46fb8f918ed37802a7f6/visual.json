@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "46fb8f918ed37802a7f6",
   "position": {
     "x": 16,
@@ -107,6 +107,23 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DimCurrency"
+                  }
+                },
+                "Property": "CurrencyCode"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
     },
     "objects": {

@@ -28,7 +28,7 @@
               },
               "queryRef": "_Measures.Guarantees Outstanding CHF",
               "nativeQueryRef": "Guarantees Outstanding CHF",
-              "displayName": "Guarantees outstanding"
+              "displayName": "Guarantees"
             }
           ]
         }

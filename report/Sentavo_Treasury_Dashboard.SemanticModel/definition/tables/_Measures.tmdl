@@ -818,7 +818,7 @@ table _Measures
 		displayFolder: 10 FX hedging
 		lineageTag: 03c6eca8-6e13-4404-b22a-c9d26035919a
 
-	measure 'Achieved Value CHF' = SUMX ( FILTER ( FactFXExposureActual, YEAR ( FactFXExposureActual[ExposureMonth] ) IN ALL ( DimBudgetRate[Year] ) ), CALCULATE ( SUMX ( FactFXHedges, FactFXHedges[Notional_LC] * FactFXHedges[ContractRate] ), REMOVEFILTERS ( FactFXHedges ), FactFXHedges[Currency] = FactFXExposureActual[Currency], FactFXHedges[ExposureMonth] = FactFXExposureActual[ExposureMonth] ) + ( FactFXExposureActual[Actual_LC] - CALCULATE ( SUM ( FactFXHedges[Notional_LC] ), REMOVEFILTERS ( FactFXHedges ), FactFXHedges[Currency] = FactFXExposureActual[Currency], FactFXHedges[ExposureMonth] = FactFXExposureActual[ExposureMonth] ) ) * FactFXExposureActual[AvgSpot] )
+	measure 'Achieved Value CHF' = SUMX ( FILTER ( FactFXExposureActual, YEAR ( FactFXExposureActual[ExposureMonth] ) IN ALL ( DimBudgetRate[Year] ) ), VAR _c = FactFXExposureActual[Currency] VAR _m = FactFXExposureActual[ExposureMonth] VAR _h = CALCULATE ( SUM ( FactFXHedges[Notional_LC] ), REMOVEFILTERS ( FactFXHedges ), FactFXHedges[Currency] = _c, FactFXHedges[ExposureMonth] = _m ) VAR _v = CALCULATE ( SUMX ( FactFXHedges, FactFXHedges[Notional_LC] * FactFXHedges[ContractRate] ), REMOVEFILTERS ( FactFXHedges ), FactFXHedges[Currency] = _c, FactFXHedges[ExposureMonth] = _m ) RETURN _v + ( FactFXExposureActual[Actual_LC] - _h ) * FactFXExposureActual[AvgSpot] )
 		formatString: #,0
 		displayFolder: 10 FX hedging
 		lineageTag: 0743c8f3-0390-4dff-81d1-1409086e65cf
@@ -848,7 +848,7 @@ table _Measures
 		displayFolder: 10 FX hedging
 		lineageTag: 1ed749e1-f761-464f-8857-37d316b938b7
 
-	measure 'Forward Points in Result CHF' = SUMX ( FILTER ( FactFXExposureActual, YEAR ( FactFXExposureActual[ExposureMonth] ) IN ALL ( DimBudgetRate[Year] ) ), CALCULATE ( SUM ( FactFXHedges[ForwardPoints_CHF] ), REMOVEFILTERS ( FactFXHedges ), FactFXHedges[Currency] = FactFXExposureActual[Currency], FactFXHedges[ExposureMonth] = FactFXExposureActual[ExposureMonth] ) )
+	measure 'Forward Points in Result CHF' = SUMX ( FILTER ( FactFXExposureActual, YEAR ( FactFXExposureActual[ExposureMonth] ) IN ALL ( DimBudgetRate[Year] ) ), VAR _c = FactFXExposureActual[Currency] VAR _m = FactFXExposureActual[ExposureMonth] RETURN CALCULATE ( SUM ( FactFXHedges[ForwardPoints_CHF] ), REMOVEFILTERS ( FactFXHedges ), FactFXHedges[Currency] = _c, FactFXHedges[ExposureMonth] = _m ) )
 		formatString: #,0
 		displayFolder: 10 FX hedging
 		lineageTag: b7f202f7-8d4e-4235-afe0-b3414ee24774

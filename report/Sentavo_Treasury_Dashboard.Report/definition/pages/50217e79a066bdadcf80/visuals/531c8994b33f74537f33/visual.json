@@ -28,7 +28,7 @@
               },
               "queryRef": "_Measures.Guarantee Sublimit Usage %",
               "nativeQueryRef": "Guarantee Sublimit Usage %",
-              "displayName": "Guarantee sublimit used"
+              "displayName": "Sublimit used"
             }
           ]
         }

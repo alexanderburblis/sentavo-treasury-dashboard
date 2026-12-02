@@ -28,7 +28,7 @@
               },
               "queryRef": "_Measures.FX Shock 10% Hedged CHF",
               "nativeQueryRef": "FX Shock 10% Hedged CHF",
-              "displayName": "10% CHF move, after hedges"
+              "displayName": "10% shock, hedged"
             }
           ]
         }

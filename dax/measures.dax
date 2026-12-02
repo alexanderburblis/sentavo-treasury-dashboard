@@ -706,3 +706,155 @@ DimEntity[EntityKey]
         VALUES ( SecurityUserEntity[EntityKey] ),
         SecurityUserEntity[UserPrincipalName] = USERPRINCIPALNAME ()
     )
+
+// ---------------------------------------------------------------------------
+// 10 FX hedging and 11 Facility & covenants
+// ---------------------------------------------------------------------------
+
+// 10 FX hedging
+[Hedge As Of] =
+    MAX ( FactHedgeCoverage[SnapshotDate] )
+
+// 10 FX hedging
+[Hedge Exposure CHF] =
+    VAR _s = MAX ( FactHedgeCoverage[SnapshotDate] ) RETURN CALCULATE ( SUMX ( FactHedgeCoverage, ABS ( FactHedgeCoverage[Exposure_CHF] ) ), FactHedgeCoverage[SnapshotDate] = _s )
+
+// 10 FX hedging
+[Hedged CHF] =
+    VAR _s = MAX ( FactHedgeCoverage[SnapshotDate] ) RETURN CALCULATE ( SUMX ( FactHedgeCoverage, ABS ( FactHedgeCoverage[Hedged_CHF] ) ), FactHedgeCoverage[SnapshotDate] = _s )
+
+// 10 FX hedging
+[Hedge Ratio %] =
+    DIVIDE ( [Hedged CHF], [Hedge Exposure CHF] )
+
+// 10 FX hedging
+[Hedge Ratio 1-3m %] =
+    CALCULATE ( [Hedge Ratio %], FactHedgeCoverage[HorizonBucket] = "1–3 months" )
+
+// 10 FX hedging
+[Hedge Ratio 4-6m %] =
+    CALCULATE ( [Hedge Ratio %], FactHedgeCoverage[HorizonBucket] = "4–6 months" )
+
+// 10 FX hedging
+[Hedge Ratio 7-12m %] =
+    CALCULATE ( [Hedge Ratio %], FactHedgeCoverage[HorizonBucket] = "7–12 months" )
+
+// 10 FX hedging
+[Policy Min %] =
+    MIN ( DimHedgePolicy[MinRatio] )
+
+// 10 FX hedging
+[Policy Target %] =
+    MIN ( DimHedgePolicy[TargetRatio] )
+
+// 10 FX hedging
+[Policy Max %] =
+    MAX ( DimHedgePolicy[MaxRatio] )
+
+// 10 FX hedging
+[Hedge Policy Breaches] =
+    COUNTROWS ( FILTER ( SUMMARIZE ( FactHedgeCoverage, FactHedgeCoverage[SnapshotDate], FactHedgeCoverage[Currency], FactHedgeCoverage[HorizonBucket] ), VAR _r = CALCULATE ( DIVIDE ( SUMX ( FactHedgeCoverage, ABS ( FactHedgeCoverage[Hedged_CHF] ) ), SUMX ( FactHedgeCoverage, ABS ( FactHedgeCoverage[Exposure_CHF] ) ) ) ) RETURN _r < CALCULATE ( MIN ( FactHedgeCoverage[MinRatio] ) ) || _r > CALCULATE ( MAX ( FactHedgeCoverage[MaxRatio] ) ) ) ) + 0
+
+// 10 FX hedging
+[Open Position CHF] =
+    VAR _s = MAX ( FactHedgeCoverage[SnapshotDate] ) RETURN CALCULATE ( SUM ( FactHedgeCoverage[Exposure_CHF] ) - SUM ( FactHedgeCoverage[Hedged_CHF] ), FactHedgeCoverage[SnapshotDate] = _s )
+
+// 10 FX hedging
+[FX Shock 10% Unhedged CHF] =
+    VAR _s = MAX ( FactHedgeCoverage[SnapshotDate] ) RETURN 0.1 * CALCULATE ( SUM ( FactHedgeCoverage[Exposure_CHF] ), FactHedgeCoverage[SnapshotDate] = _s )
+
+// 10 FX hedging
+[FX Shock 10% Hedged CHF] =
+    0.1 * [Open Position CHF]
+
+// 10 FX hedging
+[Forward Points CHF] =
+    SUM ( FactFXHedges[ForwardPoints_CHF] )
+
+// 10 FX hedging
+[Hedge MTM CHF] =
+    VAR _s = CALCULATE ( MAX ( FactHedgeValuation[SnapshotDate] ), ALL ( FactHedgeValuation ) ) RETURN CALCULATE ( SUM ( FactHedgeValuation[MTM_CHF] ), FactHedgeValuation[SnapshotDate] = _s )
+
+// 10 FX hedging
+[Achieved Value CHF] =
+    SUMX ( FILTER ( FactFXExposureActual, YEAR ( FactFXExposureActual[ExposureMonth] ) IN ALL ( DimBudgetRate[Year] ) ), VAR _c = FactFXExposureActual[Currency] VAR _m = FactFXExposureActual[ExposureMonth] VAR _h = CALCULATE ( SUM ( FactFXHedges[Notional_LC] ), REMOVEFILTERS ( FactFXHedges ), FactFXHedges[Currency] = _c, FactFXHedges[ExposureMonth] = _m ) VAR _v = CALCULATE ( SUMX ( FactFXHedges, FactFXHedges[Notional_LC] * FactFXHedges[ContractRate] ), REMOVEFILTERS ( FactFXHedges ), FactFXHedges[Currency] = _c, FactFXHedges[ExposureMonth] = _m ) RETURN _v + ( FactFXExposureActual[Actual_LC] - _h ) * FactFXExposureActual[AvgSpot] )
+
+// 10 FX hedging
+[Budget Value CHF] =
+    SUMX ( FILTER ( FactFXExposureActual, YEAR ( FactFXExposureActual[ExposureMonth] ) IN ALL ( DimBudgetRate[Year] ) ), FactFXExposureActual[Actual_LC] * LOOKUPVALUE ( DimBudgetRate[BudgetRate], DimBudgetRate[Year], YEAR ( FactFXExposureActual[ExposureMonth] ), DimBudgetRate[Currency], FactFXExposureActual[Currency] ) )
+
+// 10 FX hedging
+[Unhedged Value CHF] =
+    SUMX ( FILTER ( FactFXExposureActual, YEAR ( FactFXExposureActual[ExposureMonth] ) IN ALL ( DimBudgetRate[Year] ) ), FactFXExposureActual[Actual_LC] * FactFXExposureActual[AvgSpot] )
+
+// 10 FX hedging
+[Hedged vs Budget CHF] =
+    [Achieved Value CHF] - [Budget Value CHF]
+
+// 10 FX hedging
+[Unhedged vs Budget CHF] =
+    [Unhedged Value CHF] - [Budget Value CHF]
+
+// 10 FX hedging
+[Hedge Result CHF] =
+    [Achieved Value CHF] - [Unhedged Value CHF]
+
+// 10 FX hedging
+[Forward Points in Result CHF] =
+    SUMX ( FILTER ( FactFXExposureActual, YEAR ( FactFXExposureActual[ExposureMonth] ) IN ALL ( DimBudgetRate[Year] ) ), VAR _c = FactFXExposureActual[Currency] VAR _m = FactFXExposureActual[ExposureMonth] RETURN CALCULATE ( SUM ( FactFXHedges[ForwardPoints_CHF] ), REMOVEFILTERS ( FactFXHedges ), FactFXHedges[Currency] = _c, FactFXHedges[ExposureMonth] = _m ) )
+
+// 11 Facility & covenants
+[Facility Commitment CHF] =
+    MAX ( DimFacility[Commitment_CHF] )
+
+// 11 Facility & covenants
+[Guarantee Sublimit CHF] =
+    MAX ( DimFacility[GuaranteeSublimit_CHF] )
+
+// 11 Facility & covenants
+[Guarantees Outstanding CHF] =
+    VAR _d = MAX ( FactCovenantTest[TestDate] ) RETURN SUMX ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d ), FactGuarantees[Amount_LC] * LOOKUPVALUE ( MarketFXRates[CHF_per_unit], MarketFXRates[Date], _d, MarketFXRates[CurrencyCode], FactGuarantees[Currency] ) )
+
+// 11 Facility & covenants
+[Guarantees Outstanding Count] =
+    VAR _d = MAX ( FactCovenantTest[TestDate] ) RETURN COUNTROWS ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d ) ) + 0
+
+// 11 Facility & covenants
+[Guarantee Sublimit Usage %] =
+    DIVIDE ( [Guarantees Outstanding CHF], CALCULATE ( [Guarantee Sublimit CHF], ALL ( DimFacility ) ) )
+
+// 11 Facility & covenants
+[Leverage] =
+    VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[Leverage] ), FactCovenantTest[QuarterEnd] = _q )
+
+// 11 Facility & covenants
+[Leverage Limit] =
+    MAX ( FactCovenantTest[MaxLeverage] )
+
+// 11 Facility & covenants
+[Equity Ratio %] =
+    VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[EquityRatio] ), FactCovenantTest[QuarterEnd] = _q )
+
+// 11 Facility & covenants
+[Equity Ratio Floor %] =
+    MAX ( FactCovenantTest[MinEquityRatio] )
+
+// 11 Facility & covenants
+[Equity Ratio Headroom] =
+    [Equity Ratio %] - [Equity Ratio Floor %]
+
+// 11 Facility & covenants
+[EBITDA Drop to Breach %] =
+    VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( 1 - DIVIDE ( MAX ( FactCovenantTest[NetDebt_CHF] ), MAX ( FactCovenantTest[MaxLeverage] ) * MAX ( FactCovenantTest[LTM_EBITDA_CHF] ) ), FactCovenantTest[QuarterEnd] = _q )
+
+// 11 Facility & covenants
+[Net Income CHF] =
+    SUM ( FactCovenantTest[NetIncome_CHF] )
+
+// 11 Facility & covenants
+[Dividend Paid CHF] =
+    - SUM ( FactCovenantTest[Dividend_CHF] )
+
+// 11 Facility & covenants
+[Translation CHF] =
+    SUM ( FactCovenantTest[Translation_CHF] )

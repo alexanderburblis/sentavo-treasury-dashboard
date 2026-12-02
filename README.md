@@ -1,6 +1,6 @@
-# Treasury Control Tower: liquidity, bank limits, budget, FX and forecast quality (Power BI)
+# Treasury Control Tower: liquidity, bank limits, budget, FX hedging, covenants and forecast quality (Power BI)
 
-A six-page Power BI report for a corporate Group Treasury, built on a synthetic dataset. It answers the questions a treasurer asks every week and every month: where is our cash, are we inside our bank limits, can we trust the 13-week forecast, how is the treasury result tracking against budget, what do our banks cost us, are we placing deposits at good rates, and are we paying too much to trade FX?
+An eight-page Power BI report for a corporate Group Treasury, built on a synthetic dataset. It answers the questions a treasurer asks every week and every month: where is our cash, are we inside our bank limits, can we trust the 13-week forecast, how is the treasury result tracking against budget, what do our banks cost us, are we placing deposits at good rates, are we paying too much to trade FX, is the FX exposure hedged inside policy and what does hedging cost, and how much headroom is left on the credit facility and its covenants?
 
 I can't share real treasury data, so the company is fictional and everything is generated. The model, the measures and the checks are the same kind I'd use on real data.
 
@@ -17,7 +17,9 @@ I can't share real treasury data, so the company is fictional and everything is 
 | [3 Bank Fees & Service](report/screenshots/3_bank_fees_and_service.png) | Fees by bank and category against the prior year, lasting price changes, open issues and days to resolve | Year-on-year and rolling 3-month measures, drill-through to a bank detail page |
 | [4 Deposits & MMFs](report/screenshots/4_deposits_and_mmfs.png) | Maturity ladder, placed rate against bank quotes and the benchmark, money market fund yield and concentration | `USERELATIONSHIP` on the inactive maturity-date relationship |
 | [5 FX Execution](report/screenshots/5_fx_execution.png) | FX volume, spread and half-spread cost by currency pair, bank, deal size and channel, and each bank's share of wallet | Notional-weighted spread, `REMOVEFILTERS` for share of wallet, a sort-by column for deal-size bands |
-| [6 Data & Forecast Quality](report/screenshots/6_data_and_forecast_quality.png) | Key, value and security checks, the README figures recalculated in DAX, and the weekly 13-week forecast error | Calculated tables evaluated at refresh, Power BI anomaly detection on the error line |
+| [6 FX Hedging](report/screenshots/10_fx_hedging.png) | Cover of forecast exposure by horizon against the policy corridor, cover by currency at every month-end, a 10% CHF shock before and after hedges, forward points paid, the realised result at the budget rate hedged against unhedged, and mark-to-market by bank | Snapshot measures on month-end coverage, `REMOVEFILTERS` with row variables to join hedges to exposure months, constant reference lines for the corridor |
+| [7 Facility & Covenants](report/screenshots/11_facility_and_covenants.png) | Guarantees against the facility's guarantee sublimit, leverage and equity-ratio covenants by quarter, how far EBITDA could fall before a breach, and what moved the equity ratio (net income, dividend, FX translation) | Point-in-time guarantee valuation with `LOOKUPVALUE` on the FX rate of the test date |
+| [8 Data & Forecast Quality](report/screenshots/6_data_and_forecast_quality.png) | Key, value and security checks, the README figures recalculated in DAX, and the weekly 13-week forecast error | Calculated tables evaluated at refresh, Power BI anomaly detection on the error line |
 | [Bank Detail](report/screenshots/8_bank_detail_drillthrough.png) (drill-through) | Monthly fees with an expected range, fees by category and the issue log for one bank | Drill-through on `DimBank[BankLabel]`, anomaly detection, a title written by a measure |
 | Bank Tooltip (report-page tooltip) | Exposure, limit, utilisation, spread, rating and days over limit for the bank under the cursor | Tooltip page on the utilisation chart |
 
@@ -35,6 +37,21 @@ Row-level security has two roles on `DimEntity`: a static *Entity CFO – Poland
 - **FX cost is driven by the pair and the bank, not the channel.** 749 deals for CHF 2.80bn were traded at an average spread of 3.23 bps (weighted by notional), a half-spread cost of about CHF 452k. 84.3% of the volume goes through the multi-bank platform. EUR/PLN costs 10.65 bps against 1.54 bps for EUR/USD, and Regional Bank PL charges 13.38 bps against 2.30 bps at Core Bank 1. Within each pair, phone and platform prices are less than 1 bp apart, so the saving is in routing PLN flows to a cheaper bank, not in moving more deals onto the platform.
 - **Deposits are placed slightly below the best quote.** Weighted by principal, deposits were placed 3.7 bps below the best quote for the same month, currency and tenor, and 3.9 bps above the benchmark. Three in four deals did not get the best quote of the month, which is the case for a quote-comparison check before each placement. CHF 132.2m is outstanding, maturing between October 2026 and August 2027.
 
+### FX hedging and the credit facility
+
+![FX Hedging](report/screenshots/10_fx_hedging.png)
+
+- **Cover is inside the corridor today, but it was not in spring.** At the end of September 2026 the next three months are 81.9% hedged, months four to six 59.3% and months seven to twelve 42.7%, all inside a layered policy of 70–100%, 50–80% and 25–60%. When the USD forecast for April to September 2026 rose 45% at the March month-end and hedges were not topped up for two month-ends, near-term USD cover fell to 47.3% against a 70% minimum. The catch-up hedges on 29 May were struck 2.3% below the 31 March rate: on USD 78.2m that cost about CHF 1.48m.
+- **A forecast cut turns a hedge into a position.** At the November 2025 month-end the EUR forecast for December to May was cut by 35%. Hedges already placed covered 117.6% of the new forecast for the next three months, above the 100% maximum, and were only closed out at the January month-end. Eight currency and horizon combinations broke the corridor over two years, all from these two events.
+- **Hedging costs carry, not spread.** Forward points on the hedge book cost CHF 31.3m over two years, 53% of it on USD, because selling USD forward against CHF gives up the SOFR–SARON differential. The FX execution spread on the same period is CHF 452k, so the real hedging decision is how much carry to pay, not which platform to use.
+- **The budget rate never priced the carry.** In 2025 hedges cut the USD shortfall against the budget rate from CHF 17.0m (unhedged) to CHF 11.9m. In 2026 they cost CHF 4.0m against leaving the exposure open, and forward points explain CHF 5.8m of it: the budget rate is the September spot, so even a fully hedged book lands below budget. Setting budget rates at the achievable forward rate would remove that variance.
+- **Hedges halve the shock.** A 10% move of every currency against CHF on the next twelve months' exposure is worth CHF 88.3m unhedged and CHF 38.9m after hedges. The live book is CHF 3.81m out of the money, CHF 2.94m of it with Core Bank 2.
+
+![Facility & Covenants](report/screenshots/11_facility_and_covenants.png)
+
+- **The guarantee sublimit, not the facility, is the constraint.** Guarantees issued under the CHF 300m facility used 29.3% of the CHF 75m guarantee sublimit at the end of 2024 and 89.2% by September 2026, driven by rental and customs guarantees for new sites. At that pace the sublimit is full within three quarters, long before the facility itself is drawn.
+- **Leverage has room, the equity ratio less so.** Net debt to LTM EBITDA peaked at 1.20x against a 3.0x maximum and is 1.04x today, so EBITDA could fall 65.4% before a breach. The equity ratio is the tighter covenant: it fell to 36.25% in June 2025 against a 33% minimum after the April dividend, and FX translation of foreign net assets took CHF 22.7m out of equity over eight quarters.
+
 These come from scenarios built into the generator, so the data has something to find (see below). The point is the model, the measures and the checks, not the story.
 
 ## How the figures are checked
@@ -47,11 +64,11 @@ Every figure in this README is calculated three times, independently:
 | SQL | DuckDB views over the CSV files in [`sql/`](sql). `src/run_sql_checks.py` compares every README figure with the SQL result and runs the data-quality checks. | `python src/run_sql_checks.py` |
 | pandas | `src/reconcile_dashboard.py` recomputes the same figures with pandas. | `python src/reconcile_dashboard.py data` |
 
-`pytest` compares SQL with pandas for every figure and both with the values in [`src/expected_figures.py`](src/expected_figures.py), which are the numbers quoted above. It also checks that the P&L actuals tie back to the fee and FX deal tables, that the reforecasts carry actuals for closed months, that the fee step-change view finds exactly the two built-in price changes, and that the FX channel gap within each pair stays under 1 bp. If the README and the data drift apart, a test fails.
+`pytest` (173 tests) compares SQL with pandas for every figure and both with the values in [`src/expected_figures.py`](src/expected_figures.py), which are the numbers quoted above. It also checks that the P&L actuals tie back to the fee and FX deal tables, that the reforecasts carry actuals for closed months, that the fee step-change view finds exactly the two built-in price changes, and that the FX channel gap within each pair stays under 1 bp. If the README and the data drift apart, a test fails.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q          # 102 tests
+python -m pytest -q          # 173 tests
 ```
 
 ## SQL layer
@@ -67,6 +84,8 @@ The views in [`sql/`](sql) read the CSV files directly (DuckDB, no server):
 | `05_forecast_quality.sql` | WAPE by horizon, receipts bias, cumulative net cash flow over the last 13 weeks |
 | `06_data_quality.sql` | Orphan keys, negative balances, duplicates and other checks, table row counts |
 | `07_deposits.sql` | Deposit pricing against the best quote and the benchmark, maturity ladder |
+| `09_fx_hedging.sql` | Cover by currency and horizon against the corridor, policy breaches, cover tied back to the hedge book, carry by currency, the realised result at the budget rate hedged and unhedged, a 10% sensitivity and MTM by bank |
+| `10_facility_covenants.sql` | Guarantees against the sublimit at each test date, covenant headroom and how far EBITDA could fall before a breach, covenant cash tied back to the liquidity position |
 | `08_fx_execution.sql` | FX volume, notional-weighted spread and half-spread cost by pair, bank (with share of wallet) and pair × channel |
 
 ## Data model
@@ -91,6 +110,16 @@ Star schema, CHF reporting currency, October 2024 to September 2026 (business da
 | `FactCashForecast` | Week × entity × flow category × horizon | forecast vs actual (CHF) |
 | `FactTreasuryPnL` | Month × scenario × entity × bank × line × category | amount CHF (income positive, cost negative) |
 | `SecurityUserEntity` | User × entity | user principal name, EntityKey (for dynamic RLS, not related) |
+| `DimHedgePolicy` | Horizon bucket | minimum, target and maximum hedge ratio |
+| `FactFXExposure` | Month-end × currency × exposure month | forecast net exposure (LC, CHF) |
+| `FactFXExposureActual` | Month × currency | realised net exposure, average spot |
+| `DimBudgetRate` | Year × currency | budget rate |
+| `FactFXHedges` | Hedge deal | forward or close-out, exposure month, notional, contract rate, forward points, realised result |
+| `FactHedgeCoverage` | Month-end × currency × exposure month | exposure, hedged amount, ratio, policy status |
+| `FactHedgeValuation` | Month-end × live hedge | mark-to-market (CHF) |
+| `DimFacility` | Facility | commitment, guarantee sublimit, covenant levels |
+| `FactGuarantees` | Guarantee | entity, bank, type, amount, issue and expiry |
+| `FactCovenantTest` | Quarter-end | LTM EBITDA, net debt, equity, total assets, dividend, FX translation, ratios |
 | `MarketBenchmarkRates` | Day × benchmark | SARON / €STR / SOFR (illustrative) |
 | `MarketFXRates` | Day × currency | CHF per unit (illustrative) |
 
@@ -98,7 +127,7 @@ The treasury P&L is built from the other tables, so actuals tie back to them: in
 
 ## Measures
 
-102 measures in nine display folders, plus a calculation group and two roles. The model is saved as a Power BI Project, so every measure is a text file under [`report/Sentavo_Treasury_Dashboard.SemanticModel/definition`](report/Sentavo_Treasury_Dashboard.SemanticModel/definition). [`dax/measures.dax`](dax/measures.dax) is a readable copy. The ones worth a look:
+139 measures in eleven display folders, plus a calculation group and two roles. The model is saved as a Power BI Project, so every measure is a text file under [`report/Sentavo_Treasury_Dashboard.SemanticModel/definition`](report/Sentavo_Treasury_Dashboard.SemanticModel/definition). [`dax/measures.dax`](dax/measures.dax) is a readable copy. The ones worth a look:
 
 - **Snapshot measures.** Cash and bank exposure take the last date in the filter context instead of summing balances over time. On a card that is the as-of date, and on a daily line chart each point is that day.
 - **WAPE uses one base.** The denominator is always the 1-week actuals, so errors at 1, 4 and 13 weeks are comparable.
@@ -120,6 +149,8 @@ The treasury P&L is built from the other tables, so actuals tie back to them: in
 - **Forecast quality.** Forecast error grows with the horizon (1, 4 and 13 weeks), and customer receipts carry an optimism bias.
 - **FX pricing.** Spreads depend on the currency pair and the bank. PLN trades are expensive, and the local Polish bank prices wider than the core banks.
 - **Budget.** The budgets hold interest rates flat and don't know about the Core Bank 3 tariff increase.
+- **FX hedging programme** ([`src/hedging_and_facility.py`](src/hedging_and_facility.py), its own random stream, so every table above is unchanged). Forecast exposure in EUR, USD, GBP, PLN and SGD, hedged at each month-end towards a layered target with forwards priced by covered interest parity. The USD forecast rises 45% at the March 2026 month-end and USD hedges are not topped up for two month-ends. The EUR forecast is cut 35% at the November 2025 month-end and the excess is closed out at the January month-end. Budget rates are the September spot.
+- **Credit facility.** A CHF 300m revolving facility with a CHF 75m guarantee sublimit that fills as new sites need rental and customs guarantees. Quarterly leverage and equity-ratio tests use the cash in the liquidity table, the April dividend and the FX translation of foreign net assets.
 
 ## Repository structure
 
@@ -127,7 +158,6 @@ The treasury P&L is built from the other tables, so actuals tie back to them: in
 data/    sentavo_treasury_dataset.xlsx and one CSV per table
 dax/     measures.dax: readable copy of the measures, calculation group and roles
 report/  Sentavo_Treasury_Dashboard.pbip (Power BI Project: model and pages as text)
-         Sentavo_Treasury_Dashboard.pbix (the same report as one file)
          screenshots/, treasury_dark_theme.json
 sql/     DuckDB views
 src/     generate_data.py (fixed seed), reconcile_dashboard.py (pandas),
@@ -137,7 +167,7 @@ tests/   pytest
 
 ## Run it
 
-Open `report/Sentavo_Treasury_Dashboard.pbip` (or the `.pbix`) in Power BI Desktop. The data is imported, so it opens without setup. To refresh, set the `DataFile` parameter (Transform data → Edit parameters) to `data/sentavo_treasury_dataset.xlsx` in your copy of the repository. To see the security roles, use Modeling → View as, for example *Entity CFO (dynamic)* with the user `cfo.pl@sentavo.example`.
+Open `report/Sentavo_Treasury_Dashboard.pbip` in Power BI Desktop. The data is imported, so it opens without setup. To refresh, set the `DataFile` parameter (Transform data → Edit parameters) to `data/sentavo_treasury_dataset.xlsx` in your copy of the repository. To see the security roles, use Modeling → View as, for example *Entity CFO (dynamic)* with the user `cfo.pl@sentavo.example`.
 
 ```bash
 pip install -r requirements.txt

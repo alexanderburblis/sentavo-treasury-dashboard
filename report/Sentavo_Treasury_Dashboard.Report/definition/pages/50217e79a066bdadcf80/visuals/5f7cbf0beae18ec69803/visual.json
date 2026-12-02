@@ -28,7 +28,7 @@
               },
               "queryRef": "_Measures.Leverage",
               "nativeQueryRef": "Leverage",
-              "displayName": "Net debt / EBITDA (max 3.0x)"
+              "displayName": "Leverage (max 3.0x)"
             }
           ]
         }

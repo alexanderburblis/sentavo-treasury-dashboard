@@ -28,7 +28,7 @@
               },
               "queryRef": "_Measures.EBITDA Drop to Breach %",
               "nativeQueryRef": "EBITDA Drop to Breach %",
-              "displayName": "EBITDA fall before breach"
+              "displayName": "EBITDA buffer"
             }
           ]
         }
