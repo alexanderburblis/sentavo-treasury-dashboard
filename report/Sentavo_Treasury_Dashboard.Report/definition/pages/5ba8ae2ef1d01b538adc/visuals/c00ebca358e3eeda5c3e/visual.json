@@ -1,0 +1,183 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "c00ebca358e3eeda5c3e",
+  "position": {
+    "x": 16,
+    "y": 378,
+    "z": 8000,
+    "height": 326,
+    "width": 620,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimControl"
+                    }
+                  },
+                  "Property": "ControlID"
+                }
+              },
+              "queryRef": "DimControl.ControlID",
+              "nativeQueryRef": "ControlID",
+              "displayName": "Control"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimControl"
+                    }
+                  },
+                  "Property": "Area"
+                }
+              },
+              "queryRef": "DimControl.Area",
+              "nativeQueryRef": "Area",
+              "displayName": "Area"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimControl"
+                    }
+                  },
+                  "Property": "Owner"
+                }
+              },
+              "queryRef": "DimControl.Owner",
+              "nativeQueryRef": "Owner",
+              "displayName": "Owner"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimControl"
+                    }
+                  },
+                  "Property": "KeyControl"
+                }
+              },
+              "queryRef": "DimControl.KeyControl",
+              "nativeQueryRef": "KeyControl",
+              "displayName": "Key"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimControl"
+                    }
+                  },
+                  "Property": "TestBasis"
+                }
+              },
+              "queryRef": "DimControl.TestBasis",
+              "nativeQueryRef": "TestBasis",
+              "displayName": "Tested from"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Latest Control Result"
+                }
+              },
+              "queryRef": "_Measures.Latest Control Result",
+              "nativeQueryRef": "Latest Control Result",
+              "displayName": "Result this quarter"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Latest Control Exceptions"
+                }
+              },
+              "queryRef": "_Measures.Latest Control Exceptions",
+              "nativeQueryRef": "Latest Control Exceptions",
+              "displayName": "Exceptions"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DimControl"
+                  }
+                },
+                "Property": "ControlID"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Treasury control matrix, latest quarter'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

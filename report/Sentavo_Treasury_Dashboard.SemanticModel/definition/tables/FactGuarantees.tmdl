@@ -1,9 +1,9 @@
 table FactGuarantees
-	lineageTag: 4fb21a47-2fb2-4e93-b41a-a879ded343a2
+	lineageTag: cc5759c2-15f4-46e9-a9ff-ebc2c63c09a7
 
 	column GuaranteeID
 		dataType: string
-		lineageTag: d88bfd9a-f753-4c27-ab8f-bccefd684aea
+		lineageTag: 80c44201-b0a3-4e1c-838e-08ca41460c85
 		summarizeBy: none
 		sourceColumn: GuaranteeID
 
@@ -11,7 +11,7 @@ table FactGuarantees
 
 	column FacilityKey
 		dataType: string
-		lineageTag: 32d8ac1e-1565-4806-904f-da0a0c82b9dc
+		lineageTag: 457cd9fa-699c-4c3b-90ce-66556776faea
 		summarizeBy: none
 		sourceColumn: FacilityKey
 
@@ -19,7 +19,7 @@ table FactGuarantees
 
 	column EntityKey
 		dataType: string
-		lineageTag: 28adb521-a352-460d-96d5-b50010c75af5
+		lineageTag: 9ab98386-56d8-42b0-b6c2-2d4de940f2b6
 		summarizeBy: none
 		sourceColumn: EntityKey
 
@@ -27,7 +27,7 @@ table FactGuarantees
 
 	column BankKey
 		dataType: string
-		lineageTag: 8fd46ab5-dce1-47d3-9997-efcc61171673
+		lineageTag: 56fd56c3-27c1-455b-8262-ca789967e621
 		summarizeBy: none
 		sourceColumn: BankKey
 
@@ -35,15 +35,23 @@ table FactGuarantees
 
 	column GuaranteeType
 		dataType: string
-		lineageTag: 0f3bba5d-b488-460a-a81e-5c61331a3a5b
+		lineageTag: 32d192fc-e4b0-492a-b568-6d79f4010669
 		summarizeBy: none
 		sourceColumn: GuaranteeType
 
 		annotation SummarizationSetBy = Automatic
 
+	column Beneficiary
+		dataType: string
+		lineageTag: bdf32d61-6e6b-4e24-8299-a6ee915c1d50
+		summarizeBy: none
+		sourceColumn: Beneficiary
+
+		annotation SummarizationSetBy = Automatic
+
 	column Currency
 		dataType: string
-		lineageTag: d4f1ab4e-c13e-4c3a-97d3-0d5e949f7d6c
+		lineageTag: 1b8cde10-b1f8-417b-ae82-b6e771aad298
 		summarizeBy: none
 		sourceColumn: Currency
 
@@ -52,7 +60,7 @@ table FactGuarantees
 	column Amount_LC
 		dataType: double
 		formatString: #,0
-		lineageTag: 49749b5d-7e0d-43b0-acaf-47500baf8f3d
+		lineageTag: 2243593d-f721-4ab3-a0d9-8679ea2668d6
 		summarizeBy: sum
 		sourceColumn: Amount_LC
 
@@ -61,7 +69,7 @@ table FactGuarantees
 	column IssueDate
 		dataType: dateTime
 		formatString: dd.mm.yyyy
-		lineageTag: 98365d66-b9de-488d-8744-ed50a808d56e
+		lineageTag: 4db04b7a-cf00-4c4e-a093-3134eabbb4b6
 		summarizeBy: none
 		sourceColumn: IssueDate
 
@@ -72,7 +80,7 @@ table FactGuarantees
 	column ExpiryDate
 		dataType: dateTime
 		formatString: dd.mm.yyyy
-		lineageTag: e0c0e358-aca2-4066-81e8-d52b1a5e8801
+		lineageTag: 609fb01d-b186-4241-9773-11eefcdf78ea
 		summarizeBy: none
 		sourceColumn: ExpiryDate
 
@@ -80,9 +88,17 @@ table FactGuarantees
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	column RenewalRequested
+		dataType: string
+		lineageTag: 48335b33-8305-4c81-8f2c-64dd35cdc93a
+		summarizeBy: none
+		sourceColumn: RenewalRequested
+
+		annotation SummarizationSetBy = Automatic
+
 	column Status
 		dataType: string
-		lineageTag: 35bd39ef-61fd-4b3a-ad31-fb8ac171922a
+		lineageTag: d56c8c13-e082-46db-acff-5d176e56d510
 		summarizeBy: none
 		sourceColumn: Status
 
@@ -95,7 +111,7 @@ table FactGuarantees
 				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
 				    Sheet = Source{[Item="FactGuarantees",Kind="Sheet"]}[Data],
 				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"GuaranteeID", type text}, {"FacilityKey", type text}, {"EntityKey", type text}, {"BankKey", type text}, {"GuaranteeType", type text}, {"Currency", type text}, {"Amount_LC", type number}, {"IssueDate", type date}, {"ExpiryDate", type date}, {"Status", type text}})
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"GuaranteeID", type text}, {"FacilityKey", type text}, {"EntityKey", type text}, {"BankKey", type text}, {"GuaranteeType", type text}, {"Beneficiary", type text}, {"Currency", type text}, {"Amount_LC", type number}, {"IssueDate", type date}, {"ExpiryDate", type date}, {"RenewalRequested", type text}, {"Status", type text}})
 				in
 				    #"Changed Type"
 

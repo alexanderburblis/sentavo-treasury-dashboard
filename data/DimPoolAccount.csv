@@ -1,0 +1,7 @@
+PoolAccountID,EntityKey,BankKey,Currency,Pool,Role,ICBorrowingLimit_LC,TargetBalance_LC,OpeningICBalance_LC
+PA-EUR-H,SIG-CH01,B04,EUR,"EUR pool, Core Bank 4",Header,,0.0,
+PA-EUR-DE,SIG-DE01,B04,EUR,"EUR pool, Core Bank 4",Participant,20000000.0,0.0,5000000.0
+PA-EUR-FR,SIG-FR01,B04,EUR,"EUR pool, Core Bank 4",Participant,15000000.0,0.0,2000000.0
+PA-EUR-IT,SIG-IT01,B04,EUR,"EUR pool, Core Bank 4",Participant,10000000.0,0.0,4000000.0
+PA-CHF-H,SIG-CH01,B01,CHF,"CHF pool, Core Bank 1",Header,,0.0,
+PA-CHF-CH,SIG-CH02,B01,CHF,"CHF pool, Core Bank 1",Participant,20000000.0,0.0,6000000.0

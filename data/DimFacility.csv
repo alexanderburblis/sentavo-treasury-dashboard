@@ -1,2 +1,2 @@
-FacilityKey,FacilityName,Commitment_CHF,GuaranteeSublimit_CHF,SigningDate,MaturityDate,Agent,MaxLeverage,MinEquityRatio
-RCF-2023,Multicurrency revolving credit facility,300000000.0,75000000.0,2023-07-03,2028-07-03,Core Bank 1,3.0,0.33
+FacilityKey,FacilityName,Commitment_CHF,GuaranteeSublimit_CHF,SigningDate,MaturityDate,Agent,Margin_pct,CommitmentFee_pct_of_margin,MaxNetLeverage,MinInterestCover,MinEquityRatio
+RCF-2023,Multicurrency revolving credit facility,400000000.0,90000000.0,2023-07-03,2028-07-03,Core Bank 1,0.9,0.35,2.5,4.0,0.3

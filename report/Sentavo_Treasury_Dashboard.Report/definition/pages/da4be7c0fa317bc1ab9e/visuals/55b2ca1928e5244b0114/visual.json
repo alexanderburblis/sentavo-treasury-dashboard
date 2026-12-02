@@ -1,0 +1,168 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "55b2ca1928e5244b0114",
+  "position": {
+    "x": 808,
+    "y": 408,
+    "z": 10000,
+    "height": 296,
+    "width": 456,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactGuarantees"
+                    }
+                  },
+                  "Property": "GuaranteeID"
+                }
+              },
+              "queryRef": "FactGuarantees.GuaranteeID",
+              "nativeQueryRef": "GuaranteeID",
+              "displayName": "Guarantee"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactGuarantees"
+                    }
+                  },
+                  "Property": "GuaranteeType"
+                }
+              },
+              "queryRef": "FactGuarantees.GuaranteeType",
+              "nativeQueryRef": "GuaranteeType",
+              "displayName": "Type"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactGuarantees"
+                    }
+                  },
+                  "Property": "EntityKey"
+                }
+              },
+              "queryRef": "FactGuarantees.EntityKey",
+              "nativeQueryRef": "EntityKey",
+              "displayName": "Entity"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Guarantee Days To Expiry"
+                }
+              },
+              "queryRef": "_Measures.Guarantee Days To Expiry",
+              "nativeQueryRef": "Guarantee Days To Expiry",
+              "displayName": "Days left"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Guarantee Due Amount CHF"
+                }
+              },
+              "queryRef": "_Measures.Guarantee Due Amount CHF",
+              "nativeQueryRef": "Guarantee Due Amount CHF",
+              "displayName": "CHF"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactGuarantees"
+                    }
+                  },
+                  "Property": "RenewalRequested"
+                }
+              },
+              "queryRef": "FactGuarantees.RenewalRequested",
+              "nativeQueryRef": "RenewalRequested",
+              "displayName": "Renewal asked"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Guarantee Days To Expiry"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Guarantees expiring within 90 days'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

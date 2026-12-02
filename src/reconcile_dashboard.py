@@ -135,12 +135,15 @@ def compute(data="data"):
     r["fx_eurusd_spread_bps"] = wavg(fx[fx["CurrencyPair"] == "EUR/USD"])
     r["fx_b06_spread_bps"] = wavg(fx[fx["BankKey"] == "B06"])
     r["fx_b01_spread_bps"] = wavg(fx[fx["BankKey"] == "B01"])
-    r.update(hedging_and_facility(data))
+    r.update(hedging(data))
+    r.update(facility(data))
+    r.update(cash_pool(data))
+    r.update(controls(data))
     return r
 
 
-def hedging_and_facility(data):
-    """FX hedging programme and credit facility figures, recomputed with pandas."""
+def hedging(data):
+    """FX hedging programme figures, recomputed with pandas."""
     data = Path(data)
     rd = lambda name, dates=(): pd.read_csv(data / f"{name}.csv", parse_dates=list(dates))
     cov = rd("FactHedgeCoverage", ["SnapshotDate", "ExposureMonth"])
@@ -149,9 +152,6 @@ def hedging_and_facility(data):
     budget = rd("DimBudgetRate")
     val = rd("FactHedgeValuation", ["SnapshotDate"])
     fxr = rd("MarketFXRates", ["Date"])
-    guar = rd("FactGuarantees", ["IssueDate", "ExpiryDate"])
-    fac = rd("DimFacility").iloc[0]
-    covt = rd("FactCovenantTest", ["QuarterEnd", "TestDate"])
     r = {}
 
     cov["absExp"], cov["absHed"] = cov["Exposure_CHF"].abs(), cov["Hedged_CHF"].abs()
@@ -202,23 +202,157 @@ def hedging_and_facility(data):
     r["hedge_mtm_chf"] = v["MTM_CHF"].sum()
     r["hedge_mtm_b02_chf"] = v.loc[v["BankKey"] == "B02", "MTM_CHF"].sum()
 
-    def usage(d):
-        live = guar[(guar["IssueDate"] <= d) & (guar["ExpiryDate"] > d)]
-        rate = [1.0 if c == "CHF" else spot[(d, c)] for c in live["Currency"]]
-        return (live["Amount_LC"] * rate).sum() / fac["GuaranteeSublimit_CHF"]
-    tests = covt.sort_values("QuarterEnd")
-    r["guarantee_usage_first"] = usage(tests["TestDate"].iloc[0])
-    r["guarantee_usage_asof"] = usage(tests["TestDate"].iloc[-1])
-    lastq = tests.iloc[-1]
-    r["leverage_asof"] = lastq["Leverage"]
-    r["ebitda_drop_to_breach_asof"] = 1 - lastq["NetDebt_CHF"] / (lastq["MaxLeverage"] * lastq["LTM_EBITDA_CHF"])
-    r["leverage_max"] = tests["Leverage"].max()
-    i = tests["EquityRatio"].idxmin()
-    r["equity_ratio_min"] = tests.loc[i, "EquityRatio"]
-    r["equity_ratio_min_quarter"] = tests.loc[i, "QuarterEnd"].date().isoformat()
-    r["translation_total_chf"] = tests["Translation_CHF"].sum()
     return r
 
+
+
+def facility(data):
+    """Credit facility, covenant pack and guarantee register figures, recomputed with pandas.
+
+    Ratios are rebuilt from their parts rather than read from the stored ratio columns."""
+    data = Path(data)
+    rd = lambda name, dates=(): pd.read_csv(data / f"{name}.csv", parse_dates=list(dates))
+    fac = rd("DimFacility").iloc[0]
+    dr = rd("FactFacilityDrawings", ["DrawDate", "MaturityDate"])
+    guar = rd("FactGuarantees", ["IssueDate", "ExpiryDate"])
+    cov = rd("FactCovenantTest", ["QuarterEnd", "TestDate"]).sort_values("QuarterEnd").reset_index(drop=True)
+    fxr = rd("MarketFXRates", ["Date"])
+    days = sorted(rd("FactLiquidityPosition", ["Date"])["Date"].unique())
+    spot = fxr.set_index(["Date", "CurrencyCode"])["CHF_per_unit"]
+    r = {}
+
+    def drawn(d):
+        return dr.loc[(dr["DrawDate"] <= d) & (dr["MaturityDate"] > d), "Amount_CHF"].sum()
+
+    def guarantees(d):
+        live = guar[(guar["IssueDate"] <= d) & (guar["ExpiryDate"] > d)]
+        return (live["Amount_LC"] * [spot[(d, c)] for c in live["Currency"]]).sum()
+
+    used = pd.Series({d: drawn(d) + round(guarantees(d), 0) for d in days})
+    util = used / fac["Commitment_CHF"]
+    r["facility_peak_utilisation"] = round(util.max(), 4)
+    r["facility_peak_date"] = util.idxmax().date().isoformat()
+    r["facility_min_available_chf"] = fac["Commitment_CHF"] - used.max()
+    last, first = cov["TestDate"].iloc[-1], cov["TestDate"].iloc[0]
+    r["facility_drawn_asof_chf"] = drawn(last)
+    r["facility_available_asof_chf"] = fac["Commitment_CHF"] - used[last]
+    r["sublimit_usage_asof"] = round(round(guarantees(last), 0) / fac["GuaranteeSublimit_CHF"], 4)
+    r["sublimit_usage_first"] = round(round(guarantees(first), 0) / fac["GuaranteeSublimit_CHF"], 4)
+
+    lev = cov["NetDebt_CHF"] / cov["LTM_EBITDA_CHF"]
+    parts = ["LTM_BondInterest_CHF", "LTM_TermLoanInterest_CHF", "LTM_LeaseInterest_CHF",
+             "LTM_RCFInterest_CHF", "LTM_CommitmentFee_CHF"]
+    cover = cov["LTM_EBITDA_CHF"] / (cov[parts].sum(axis=1) - cov["LTM_InterestIncome_CHF"])
+    eq = cov["Equity_CHF"] / cov["TotalAssets_CHF"]
+    lev4, cover4, eq4 = lev.round(4), cover.round(4), eq.round(4)
+    r["leverage_peak"] = lev4.max()
+    r["leverage_peak_quarter"] = cov.loc[lev4.idxmax(), "QuarterEnd"].date().isoformat()
+    r["leverage_headroom_min"] = (1 - lev4 / fac["MaxNetLeverage"]).min()
+    r["leverage_asof"], r["interest_cover_asof"] = lev4.iloc[-1], cover4.iloc[-1]
+    r["ebitda_buffer_asof"] = 1 - cov["NetDebt_CHF"].iloc[-1] / (
+        fac["MaxNetLeverage"] * cov["LTM_EBITDA_CHF"].iloc[-1])
+    r["interest_cover_first"] = cover4.iloc[0]
+    r["equity_ratio_min"] = eq4.min()
+    r["equity_ratio_min_quarter"] = cov.loc[eq4.idxmin(), "QuarterEnd"].date().isoformat()
+    r["covenant_breaches"] = int(((lev4 > fac["MaxNetLeverage"]) | (cover4 < fac["MinInterestCover"]) |
+                                  (eq4 < fac["MinEquityRatio"])).sum())
+    r["translation_total_chf"] = cov["Translation_CHF"].sum()
+
+    asof = pd.Timestamp(days[-1])
+    live = guar[(guar["IssueDate"] <= asof) & (guar["ExpiryDate"] > asof)].copy()
+    live["Amount_CHF"] = live["Amount_LC"] * [spot[(asof, c)] for c in live["Currency"]]
+    live["Days"] = (live["ExpiryDate"] - asof).dt.days
+    r["guarantees_outstanding"] = len(live)
+    r["guarantees_outstanding_chf"] = live["Amount_CHF"].sum()
+    r["guarantees_due_90d"] = int((live["Days"] <= 90).sum())
+    act = live[(live["Days"] <= 90) & (live["RenewalRequested"] == "No")]
+    r["guarantees_no_renewal"], r["guarantees_no_renewal_chf"] = len(act), act["Amount_CHF"].sum()
+    return r
+
+
+def cash_pool(data):
+    """Cash pool, intercompany and statement monitor figures, recomputed with pandas.
+
+    Intercompany balances are rebuilt from the opening position and the sweeps."""
+    data = Path(data)
+    rd = lambda name, dates=(): pd.read_csv(data / f"{name}.csv", parse_dates=list(dates))
+    pool = rd("DimPoolAccount").set_index("PoolAccountID")
+    sw = rd("FactPoolSweeps", ["Date"]).sort_values(["PoolAccountID", "Date"])
+    ii = rd("FactICInterest", ["Month"])
+    st = rd("FactStatementArrival", ["StatementDate"])
+    acc = rd("DimBankAccount")
+    rep = rd("FactReportedPosition", ["PositionDate"])
+    r = {}
+    sw["IC"] = sw.groupby("PoolAccountID")["Sweep_LC"].cumsum() + sw["PoolAccountID"].map(pool["OpeningICBalance_LC"])
+    fr = sw[sw["PoolAccountID"] == "PA-EUR-FR"].set_index("Date")["IC"]
+    over = fr < -pool.loc["PA-EUR-FR", "ICBorrowingLimit_LC"]
+    r["ic_fr_first_over_limit"] = over[over].index.min().date().isoformat()
+    r["ic_fr_days_over_limit"] = int(over.sum())
+    last = sw[sw["Date"] == sw["Date"].max()].set_index("PoolAccountID")["IC"]
+    r["ic_fr_balance_asof"], r["ic_de_balance_asof"] = last["PA-EUR-FR"], last["PA-EUR-DE"]
+    eur = [a for a in last.index if pool.loc[a, "Currency"] == "EUR"]
+    r["eur_pool_net_asof"] = last[eur].sum()
+    y = ii[ii["Month"].dt.year == 2026].groupby("PoolAccountID")["Interest_CHF"].sum()
+    r["ic_interest_fr_2026_chf"], r["ic_interest_de_2026_chf"] = y["PA-EUR-FR"], y["PA-EUR-DE"]
+    ontime = st["Status"] == "On time"
+    r["statements_on_time_share"] = ontime.mean()
+    b06 = st["AccountID"].isin(acc.loc[acc["BankKey"] == "B06", "AccountID"])
+    r["b06_on_time_share"] = ontime[b06].mean()
+    runs = []
+    for a, g in st.sort_values("StatementDate").groupby("AccountID"):
+        late = (g["Status"] != "On time").values
+        dates = g["StatementDate"].values
+        i = 0
+        while i < len(late):
+            if late[i]:
+                j = i
+                while j + 1 < len(late) and late[j + 1]:
+                    j += 1
+                if j - i + 1 >= 3:
+                    runs.append((pd.Timestamp(dates[i]), j - i + 1))
+                i = j + 1
+            else:
+                i += 1
+    r["statement_outages"] = len(runs)
+    r["outage_first_statement"] = min(runs)[0].date().isoformat()
+    r["outage_statements_late"] = max(n for _, n in runs)
+    pl = rep[(rep["BankKey"] == "B06") & rep["PositionDate"].between("2026-09-22", "2026-09-30")]
+    g = (pl.groupby("PositionDate")["Reported_CHF"].sum() - pl.groupby("PositionDate")["Actual_CHF"].sum())
+    r["pl_outage_gap_max_chf"], r["pl_outage_gap_date"] = g.max(), g.idxmax().date().isoformat()
+    r["stale_mornings_share"] = rep.groupby("PositionDate")["Stale"].any().mean()
+    return r
+
+
+def controls(data):
+    """Bank access, onboarding and control matrix figures, recomputed with pandas."""
+    data = Path(data)
+    rd = lambda name, dates=(): pd.read_csv(data / f"{name}.csv", parse_dates=list(dates))
+    ppl = rd("DimPerson", ["LeaveDate"])
+    sig = rd("FactSignatory", ["ValidTo"])
+    eb = rd("FactEBankingUser", ["ActiveFrom", "ActiveTo"])
+    onb = rd("FactOnboarding")
+    ctl = rd("DimControl").set_index("ControlID")
+    tst = rd("FactControlTest", ["QuarterEnd"])
+    asof = rd("FactStatementArrival", ["StatementDate"])["StatementDate"].max()
+    r = {}
+    m = sig.merge(ppl, on="PersonID")
+    m = m[m["LeaveDate"].notna() & (m["LeaveDate"] <= asof) & (m["ValidTo"].isna() | (m["ValidTo"] > asof))]
+    r["leaver_mandates_open"] = len(m)
+    r["leaver_days_since"] = int((asof - m["LeaveDate"]).dt.days.max())
+    act = eb[(eb["ActiveFrom"] <= asof) & (eb["ActiveTo"].isna() | (eb["ActiveTo"] > asof))]
+    r["sod_conflicts"] = int((act.groupby(["BankKey", "PersonID"])["Rights"].nunique() > 1).sum())
+    mx, se = onb[onb["NewEntityKey"] == "SIG-MX01"], onb[onb["NewEntityKey"] == "SIG-SE01"]
+    r["onboarding_mx_kyc_days_late"] = mx.loc[mx["Step"] == "KYC approved", "DaysLate"].iloc[0]
+    r["onboarding_mx_open_steps"] = int((mx["Status"] == "Open").sum())
+    r["onboarding_se_max_days_late"] = se["DaysLate"].max()
+    q3 = tst[tst["QuarterEnd"] == "2026-09-30"]
+    exc = q3[q3["Exceptions"] > 0]
+    r["controls_tested_q3_2026"] = len(q3)
+    r["controls_exceptions_q3_2026"] = len(exc)
+    r["key_controls_exceptions_q3_2026"] = int((exc["ControlID"].map(ctl["KeyControl"]) == "Yes").sum())
+    r["control_tests_with_exceptions"] = int((tst["Exceptions"] > 0).sum())
+    r["tc12_breach_days"] = int(tst.loc[tst["ControlID"] == "TC-12", "Exceptions"].sum())
+    return r
 
 def main():
     r = compute(sys.argv[1] if len(sys.argv) > 1 else "data")

@@ -1,0 +1,28 @@
+EntityKey,BankKey,Currency,Instrument,AccountID,Channel,ExpectedBy
+SIG-CH01,B01,CHF,Current account,AC-001,Host-to-host,07:00
+SIG-CH01,B01,CHF,Notice account,AC-002,Host-to-host,07:00
+SIG-CH01,B01,EUR,Current account,AC-003,Host-to-host,07:00
+SIG-CH02,B01,CHF,Current account,AC-004,Host-to-host,07:00
+SIG-CH02,B01,EUR,Current account,AC-005,Host-to-host,07:00
+SIG-CH01,B02,USD,Current account,AC-006,Host-to-host,07:00
+SIG-SG01,B02,USD,Current account,AC-007,Host-to-host,07:00
+SIG-US01,B02,USD,Current account,AC-008,Host-to-host,07:00
+SIG-CH01,B03,EUR,Current account,AC-009,Host-to-host,07:00
+SIG-DE01,B03,EUR,Current account,AC-010,Host-to-host,07:00
+SIG-IT01,B03,EUR,Current account,AC-011,Host-to-host,07:00
+SIG-PL01,B03,EUR,Current account,AC-012,Host-to-host,07:00
+SIG-CH01,B04,EUR,Current account,AC-013,Host-to-host,07:00
+SIG-DE01,B04,EUR,Current account,AC-014,Host-to-host,07:00
+SIG-FR01,B04,EUR,Current account,AC-015,Host-to-host,07:00
+SIG-IT01,B04,EUR,Current account,AC-016,Host-to-host,07:00
+SIG-CH01,B05,CHF,Current account,AC-017,Host-to-host,07:00
+SIG-CH01,B05,CHF,Notice account,AC-018,Host-to-host,07:00
+SIG-CH02,B05,CHF,Current account,AC-019,Host-to-host,07:00
+SIG-PL01,B06,PLN,Current account,AC-020,eBanking download,07:00
+SIG-SG01,B07,SGD,Current account,AC-021,eBanking download,07:00
+SIG-CH01,B04,EUR,Pool account,PA-EUR-H,Host-to-host,07:00
+SIG-DE01,B04,EUR,Pool account,PA-EUR-DE,Host-to-host,07:00
+SIG-FR01,B04,EUR,Pool account,PA-EUR-FR,Host-to-host,07:00
+SIG-IT01,B04,EUR,Pool account,PA-EUR-IT,Host-to-host,07:00
+SIG-CH01,B01,CHF,Pool account,PA-CHF-H,Host-to-host,07:00
+SIG-CH02,B01,CHF,Pool account,PA-CHF-CH,Host-to-host,07:00

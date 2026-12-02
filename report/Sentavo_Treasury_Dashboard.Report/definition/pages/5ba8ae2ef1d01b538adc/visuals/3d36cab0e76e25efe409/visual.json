@@ -1,0 +1,151 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "3d36cab0e76e25efe409",
+  "position": {
+    "x": 16,
+    "y": 116,
+    "z": 6000,
+    "height": 250,
+    "width": 500,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactSignatory"
+                    }
+                  },
+                  "Property": "AccountID"
+                }
+              },
+              "queryRef": "FactSignatory.AccountID",
+              "nativeQueryRef": "AccountID",
+              "displayName": "Account"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimPerson"
+                    }
+                  },
+                  "Property": "Name"
+                }
+              },
+              "queryRef": "DimPerson.Name",
+              "nativeQueryRef": "Name",
+              "displayName": "Signatory"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimPerson"
+                    }
+                  },
+                  "Property": "Role"
+                }
+              },
+              "queryRef": "DimPerson.Role",
+              "nativeQueryRef": "Role",
+              "displayName": "Role"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactSignatory"
+                    }
+                  },
+                  "Property": "SigningRight"
+                }
+              },
+              "queryRef": "FactSignatory.SigningRight",
+              "nativeQueryRef": "SigningRight",
+              "displayName": "Right"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimPerson"
+                    }
+                  },
+                  "Property": "LeaveDate"
+                }
+              },
+              "queryRef": "DimPerson.LeaveDate",
+              "nativeQueryRef": "LeaveDate",
+              "displayName": "Left on"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Leaver Days Since Leaving"
+                }
+              },
+              "queryRef": "_Measures.Leaver Days Since Leaving",
+              "nativeQueryRef": "Leaver Days Since Leaving",
+              "displayName": "Days open"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Signing rights still held by people who have left'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

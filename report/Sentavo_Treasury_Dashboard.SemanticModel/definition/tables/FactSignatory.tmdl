@@ -1,0 +1,71 @@
+table FactSignatory
+	lineageTag: e2db2948-9a88-4b71-80a1-45fb3a05e3f4
+
+	column MandateLineID
+		dataType: string
+		lineageTag: 71cce8f4-07fb-4f94-8845-1b596128744d
+		summarizeBy: none
+		sourceColumn: MandateLineID
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccountID
+		dataType: string
+		lineageTag: f13c095c-0681-4e71-be04-f1585675ea13
+		summarizeBy: none
+		sourceColumn: AccountID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PersonID
+		dataType: string
+		lineageTag: 23f3d623-02bb-4ba2-868b-79906a6fd397
+		summarizeBy: none
+		sourceColumn: PersonID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SigningRight
+		dataType: string
+		lineageTag: fcd45de6-e270-4cd6-8e70-9f866a572b69
+		summarizeBy: none
+		sourceColumn: SigningRight
+
+		annotation SummarizationSetBy = Automatic
+
+	column ValidFrom
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 188b8da7-2f9e-4f3e-a365-3bdf6b70cd82
+		summarizeBy: none
+		sourceColumn: ValidFrom
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ValidTo
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 703384db-d980-4207-bac1-0dd3ed4816f7
+		summarizeBy: none
+		sourceColumn: ValidTo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition FactSignatory = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactSignatory",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"MandateLineID", type text}, {"AccountID", type text}, {"PersonID", type text}, {"SigningRight", type text}, {"ValidFrom", type date}, {"ValidTo", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

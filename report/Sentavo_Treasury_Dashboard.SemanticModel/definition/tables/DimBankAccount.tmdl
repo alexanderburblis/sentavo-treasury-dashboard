@@ -1,0 +1,73 @@
+table DimBankAccount
+	lineageTag: 44367cce-1ec5-4271-87d2-011938f21e0c
+
+	column EntityKey
+		dataType: string
+		lineageTag: 47d1f642-cfe7-4c5b-9741-3187ac10dfba
+		summarizeBy: none
+		sourceColumn: EntityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column BankKey
+		dataType: string
+		lineageTag: 2389f0a3-64aa-4976-bfec-e4de1a736d4a
+		summarizeBy: none
+		sourceColumn: BankKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 4d2f501c-3b69-436d-a527-82e02267c706
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Instrument
+		dataType: string
+		lineageTag: 5bfc2e8c-b43c-49bc-b164-b1e0502f3e80
+		summarizeBy: none
+		sourceColumn: Instrument
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccountID
+		dataType: string
+		lineageTag: dfb2aa9d-64f6-4960-9903-b5d998df52c1
+		summarizeBy: none
+		sourceColumn: AccountID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channel
+		dataType: string
+		lineageTag: dc7bdda7-318e-42da-994b-09112fec944a
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column ExpectedBy
+		dataType: string
+		lineageTag: 679d31db-a328-41df-8465-6c29779d71e0
+		summarizeBy: none
+		sourceColumn: ExpectedBy
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimBankAccount = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="DimBankAccount",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"EntityKey", type text}, {"BankKey", type text}, {"Currency", type text}, {"Instrument", type text}, {"AccountID", type text}, {"Channel", type text}, {"ExpectedBy", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

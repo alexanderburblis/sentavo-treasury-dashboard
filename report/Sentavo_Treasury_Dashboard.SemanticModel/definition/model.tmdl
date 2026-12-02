@@ -10,7 +10,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["DimBank","MarketFXRates","MarketBenchmarkRates","FactMMFYield","FactTermDeposits","FactLiquidityPosition","FactFXDeals","FactDepositQuotes","FactCreditSpreads","FactCashForecast","FactBankIssues","FactBankFees","DimFund","DimCurrency","DimEntity","_Measures","DimScenario","FactTreasuryPnL","SecurityUserEntity","DimHedgePolicy","FactHedgeCoverage","FactFXHedges","FactHedgeValuation","FactFXExposureActual","DimBudgetRate","DimFacility","FactGuarantees","FactCovenantTest","DataFile"]
+annotation PBI_QueryOrder = ["DimBank","MarketFXRates","MarketBenchmarkRates","FactMMFYield","FactTermDeposits","FactLiquidityPosition","FactFXDeals","FactDepositQuotes","FactCreditSpreads","FactCashForecast","FactBankIssues","FactBankFees","DimFund","DimCurrency","DimEntity","_Measures","DimScenario","FactTreasuryPnL","SecurityUserEntity","DimHedgePolicy","FactHedgeCoverage","FactFXHedges","FactHedgeValuation","FactFXExposureActual","DimBudgetRate","DimFacility","FactGuarantees","FactCovenantTest","DimFacilityLender","FactFacilityDrawings","FactFacilityUtilisation","DimPoolAccount","FactPoolSweeps","FactICBalance","FactICInterest","DimBankAccount","FactStatementArrival","FactReportedPosition","DimPerson","FactSignatory","FactEBankingUser","FactOnboarding","DimControl","FactControlTest","DataFile"]
 
 annotation PBI_ProTooling = ["DaxQueryView_Desktop","TMDLView_Desktop","DevMode"]
 
@@ -43,6 +43,22 @@ ref table Reconciliation
 ref table 'Scenario View'
 ref table 'Commentary Lines'
 ref table FactCovenantTest
+ref table FactControlTest
+ref table DimControl
+ref table FactOnboarding
+ref table FactEBankingUser
+ref table FactSignatory
+ref table DimPerson
+ref table FactReportedPosition
+ref table FactStatementArrival
+ref table DimBankAccount
+ref table FactICInterest
+ref table FactICBalance
+ref table FactPoolSweeps
+ref table DimPoolAccount
+ref table FactFacilityUtilisation
+ref table FactFacilityDrawings
+ref table DimFacilityLender
 ref table FactGuarantees
 ref table DimFacility
 ref table DimBudgetRate

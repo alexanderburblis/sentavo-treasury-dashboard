@@ -1,0 +1,183 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "d03485fb831e32a1eb9f",
+  "position": {
+    "x": 648,
+    "y": 378,
+    "z": 9000,
+    "height": 326,
+    "width": 616,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactOnboarding"
+                    }
+                  },
+                  "Property": "NewEntityName"
+                }
+              },
+              "queryRef": "FactOnboarding.NewEntityName",
+              "nativeQueryRef": "NewEntityName",
+              "displayName": "New entity"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactOnboarding"
+                    }
+                  },
+                  "Property": "StepNo"
+                }
+              },
+              "queryRef": "FactOnboarding.StepNo",
+              "nativeQueryRef": "StepNo",
+              "displayName": "#"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactOnboarding"
+                    }
+                  },
+                  "Property": "Step"
+                }
+              },
+              "queryRef": "FactOnboarding.Step",
+              "nativeQueryRef": "Step",
+              "displayName": "Step"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactOnboarding"
+                    }
+                  },
+                  "Property": "PlannedDate"
+                }
+              },
+              "queryRef": "FactOnboarding.PlannedDate",
+              "nativeQueryRef": "PlannedDate",
+              "displayName": "Planned"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactOnboarding"
+                    }
+                  },
+                  "Property": "ActualDate"
+                }
+              },
+              "queryRef": "FactOnboarding.ActualDate",
+              "nativeQueryRef": "ActualDate",
+              "displayName": "Done on"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactOnboarding"
+                    }
+                  },
+                  "Property": "Status"
+                }
+              },
+              "queryRef": "FactOnboarding.Status",
+              "nativeQueryRef": "Status",
+              "displayName": "Status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactOnboarding"
+                    }
+                  },
+                  "Property": "DaysLate"
+                }
+              },
+              "queryRef": "FactOnboarding.DaysLate",
+              "nativeQueryRef": "DaysLate",
+              "displayName": "Days late"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactOnboarding"
+                  }
+                },
+                "Property": "PlannedDate"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'New-entity onboarding tracker'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

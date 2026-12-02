@@ -1,0 +1,153 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "63905981676228bc134b",
+  "position": {
+    "x": 16,
+    "y": 408,
+    "z": 8000,
+    "height": 296,
+    "width": 620,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactStatementArrival"
+                    }
+                  },
+                  "Property": "BankKey"
+                }
+              },
+              "queryRef": "FactStatementArrival.BankKey",
+              "nativeQueryRef": "BankKey",
+              "displayName": "Bank"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactStatementArrival"
+                    }
+                  },
+                  "Property": "AccountID"
+                }
+              },
+              "queryRef": "FactStatementArrival.AccountID",
+              "nativeQueryRef": "AccountID",
+              "displayName": "Account"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactStatementArrival"
+                    }
+                  },
+                  "Property": "StatementDate"
+                }
+              },
+              "queryRef": "FactStatementArrival.StatementDate",
+              "nativeQueryRef": "StatementDate",
+              "displayName": "Statement date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactStatementArrival"
+                    }
+                  },
+                  "Property": "Status"
+                }
+              },
+              "queryRef": "FactStatementArrival.Status",
+              "nativeQueryRef": "Status",
+              "displayName": "Status"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Statement Hours Late"
+                }
+              },
+              "queryRef": "_Measures.Statement Hours Late",
+              "nativeQueryRef": "Statement Hours Late",
+              "displayName": "Hours late"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactStatementArrival"
+                  }
+                },
+                "Property": "StatementDate"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Late statements'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

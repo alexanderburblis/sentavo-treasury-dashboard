@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "936562dfe47aafaa8961",
+  "position": {
+    "x": 646,
+    "y": 14,
+    "z": 3000,
+    "height": 90,
+    "width": 202,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Statements On Time %"
+                }
+              },
+              "queryRef": "_Measures.Statements On Time %",
+              "nativeQueryRef": "Statements On Time %",
+              "displayName": "Statements on time"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

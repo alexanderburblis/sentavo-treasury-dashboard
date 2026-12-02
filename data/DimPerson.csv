@@ -1,0 +1,14 @@
+PersonID,Name,Role,EntityKey,LeaveDate,StartDate,Status
+P-01,A. Keller,Group Treasurer,SIG-CH01,,2022-01-01,Employed
+P-02,M. Brunner,Treasury Manager,SIG-CH01,2026-07-31,2022-01-01,Left
+P-03,L. Meier,Treasury Analyst,SIG-CH01,,2022-01-01,Employed
+P-04,S. Fontana,Group CFO,SIG-CH01,,2022-01-01,Employed
+P-05,J. Weber,Finance Director DE,SIG-DE01,,2022-01-01,Employed
+P-06,C. Martin,Finance Director FR,SIG-FR01,,2022-01-01,Employed
+P-07,G. Russo,Finance Manager IT,SIG-IT01,,2022-01-01,Employed
+P-08,K. Nowak,Finance Manager PL,SIG-PL01,,2022-01-01,Employed
+P-09,D. Miller,Controller US,SIG-US01,,2022-01-01,Employed
+P-10,W. Tan,Finance Manager APAC,SIG-SG01,,2022-01-01,Employed
+P-11,R. Huber,Finance Manager CH,SIG-CH02,,2022-01-01,Employed
+P-12,T. Schmid,Treasury Analyst,SIG-CH01,2025-11-28,2022-01-01,Left
+P-13,N. Frei,Treasury Analyst,SIG-CH01,,2025-12-01,Employed

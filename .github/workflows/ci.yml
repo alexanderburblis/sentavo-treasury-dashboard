@@ -25,5 +25,8 @@ jobs:
       - name: pandas reconciliation
         run: python src/reconcile_dashboard.py data
 
+      - name: Covenant pack
+        run: python src/covenant_pack.py
+
       - name: Tests (SQL vs pandas vs README figures, data rules)
         run: pytest -q

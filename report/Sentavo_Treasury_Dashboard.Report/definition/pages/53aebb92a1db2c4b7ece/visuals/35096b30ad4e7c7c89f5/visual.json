@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "35096b30ad4e7c7c89f5",
+  "position": {
+    "x": 226,
+    "y": 14,
+    "z": 1000,
+    "height": 90,
+    "width": 202,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Largest IC Borrowing EUR"
+                }
+              },
+              "queryRef": "_Measures.Largest IC Borrowing EUR",
+              "nativeQueryRef": "Largest IC Borrowing EUR",
+              "displayName": "Largest IC borrowing (EUR)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

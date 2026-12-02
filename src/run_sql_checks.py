@@ -103,12 +103,15 @@ def compute(con):
     r["fx_eurusd_spread_bps"] = one("SELECT Spread_bps FROM v_fx_by_pair WHERE CurrencyPair = 'EUR/USD'")[0]
     r["fx_b06_spread_bps"] = one("SELECT Spread_bps FROM v_fx_by_bank WHERE BankKey = 'B06'")[0]
     r["fx_b01_spread_bps"] = one("SELECT Spread_bps FROM v_fx_by_bank WHERE BankKey = 'B01'")[0]
-    r.update(hedging_and_facility(con))
+    r.update(hedging(con))
+    r.update(facility(con))
+    r.update(cash_pool(con))
+    r.update(controls(con))
     return r
 
 
-def hedging_and_facility(con):
-    """FX hedging programme and credit facility figures, from SQL only."""
+def hedging(con):
+    """FX hedging programme figures, from SQL only."""
     one = lambda q: con.execute(q).fetchone()
     r = {}
     for bucket, key in (("1–3 months", "1_3m"), ("4–6 months", "4_6m"), ("7–12 months", "7_12m")):
@@ -143,16 +146,78 @@ def hedging_and_facility(con):
     r["hedge_mtm_chf"], r["hedge_mtm_b02_chf"] = one("""
         SELECT SUM(MTM_CHF), SUM(MTM_CHF) FILTER (WHERE BankKey = 'B02') FROM v_hedge_mtm_bank
         WHERE SnapshotDate = (SELECT MAX(SnapshotDate) FROM v_hedge_mtm_bank)""")
-    r["guarantee_usage_first"] = one("SELECT SublimitUsage FROM v_guarantee_usage ORDER BY TestDate LIMIT 1")[0]
-    r["guarantee_usage_asof"] = one("SELECT SublimitUsage FROM v_guarantee_usage ORDER BY TestDate DESC LIMIT 1")[0]
-    r["leverage_asof"], r["ebitda_drop_to_breach_asof"] = one(
-        "SELECT Leverage, EbitdaDropToBreach FROM v_covenant_headroom ORDER BY QuarterEnd DESC LIMIT 1")
-    r["leverage_max"] = one("SELECT MAX(Leverage) FROM v_covenant_headroom")[0]
-    eq, q = one("SELECT MIN(EquityRatio), ARG_MIN(QuarterEnd, EquityRatio) FROM v_covenant_headroom")
-    r["equity_ratio_min"], r["equity_ratio_min_quarter"] = eq, q.isoformat()
-    r["translation_total_chf"] = one("SELECT SUM(Translation_CHF) FROM v_covenant_headroom")[0]
     return r
 
+
+
+def facility(con):
+    """Credit facility, covenant pack and guarantee register figures, from SQL only."""
+    one = lambda q: con.execute(q).fetchone()
+    r = {}
+    r["facility_peak_utilisation"], peak = one(
+        "SELECT MAX(Utilisation), ARG_MAX(Date, Utilisation) FROM FactFacilityUtilisation")
+    r["facility_peak_date"] = peak.isoformat()
+    r["facility_min_available_chf"] = one("SELECT MIN(Available_CHF) FROM FactFacilityUtilisation")[0]
+    r["facility_drawn_asof_chf"], r["facility_available_asof_chf"], r["sublimit_usage_asof"] = one(
+        "SELECT Drawn_CHF, Available_CHF, SublimitUsage FROM v_facility_quarter ORDER BY QuarterEnd DESC LIMIT 1")
+    r["sublimit_usage_first"] = one("SELECT SublimitUsage FROM v_facility_quarter ORDER BY QuarterEnd LIMIT 1")[0]
+    lev, q, head = one("SELECT MAX(NetLeverage), ARG_MAX(QuarterEnd, NetLeverage), MIN(LeverageHeadroom) FROM v_covenant_pack")
+    r["leverage_peak"], r["leverage_peak_quarter"], r["leverage_headroom_min"] = lev, q.isoformat(), head
+    r["leverage_asof"], r["interest_cover_asof"], r["ebitda_buffer_asof"] = one(
+        "SELECT NetLeverage, InterestCover, EbitdaBuffer FROM v_covenant_pack ORDER BY QuarterEnd DESC LIMIT 1")
+    r["interest_cover_first"] = one("SELECT InterestCover FROM v_covenant_pack ORDER BY QuarterEnd LIMIT 1")[0]
+    r["equity_ratio_min"], q = one("SELECT MIN(EquityRatio), ARG_MIN(QuarterEnd, EquityRatio) FROM v_covenant_pack")
+    r["equity_ratio_min_quarter"] = q.isoformat()
+    r["covenant_breaches"] = one("SELECT COUNT(*) FROM v_covenant_pack WHERE Compliance <> 'Compliant'")[0]
+    r["translation_total_chf"] = one("SELECT SUM(Translation_CHF) FROM v_covenant_pack")[0]
+    r["guarantees_outstanding"], r["guarantees_outstanding_chf"] = one(
+        "SELECT COUNT(*), SUM(Amount_CHF) FROM v_guarantee_register")
+    r["guarantees_due_90d"] = one("SELECT COUNT(*) FROM v_guarantee_register WHERE DaysToExpiry <= 90")[0]
+    r["guarantees_no_renewal"], r["guarantees_no_renewal_chf"] = one(
+        "SELECT COUNT(*), SUM(Amount_CHF) FROM v_guarantee_actions")
+    return r
+
+
+def cash_pool(con):
+    """Cash pool, intercompany and statement monitor figures, from SQL only."""
+    one = lambda q: con.execute(q).fetchone()
+    r = {}
+    first, days = one("""SELECT MIN(FirstDay), SUM(BusinessDays) FROM v_ic_limit_breaches WHERE PoolAccountID = 'PA-EUR-FR'""")
+    r["ic_fr_first_over_limit"], r["ic_fr_days_over_limit"] = first.isoformat(), int(days)
+    r["ic_fr_balance_asof"] = one("SELECT ICBalance_LC FROM v_ic_position WHERE PoolAccountID = 'PA-EUR-FR'")[0]
+    r["ic_de_balance_asof"] = one("SELECT ICBalance_LC FROM v_ic_position WHERE PoolAccountID = 'PA-EUR-DE'")[0]
+    r["eur_pool_net_asof"] = one("""SELECT NetFromParticipants_LC FROM v_pool_header_daily
+        WHERE Currency = 'EUR' AND Date = (SELECT MAX(Date) FROM v_pool_header_daily)""")[0]
+    r["ic_interest_fr_2026_chf"] = one("SELECT Interest_CHF FROM v_ic_interest_year WHERE Year = 2026 AND PoolAccountID = 'PA-EUR-FR'")[0]
+    r["ic_interest_de_2026_chf"] = one("SELECT Interest_CHF FROM v_ic_interest_year WHERE Year = 2026 AND PoolAccountID = 'PA-EUR-DE'")[0]
+    r["statements_on_time_share"] = one(
+        "SELECT AVG(CASE WHEN Status = 'On time' THEN 1.0 ELSE 0.0 END) FROM FactStatementArrival")[0]
+    r["b06_on_time_share"] = one("SELECT OnTimeShare FROM v_statement_kpis WHERE BankKey = 'B06'")[0]
+    n, first, length = one("SELECT COUNT(*), MIN(FirstStatement), MAX(StatementsLate) FROM v_statement_outages")
+    r["statement_outages"], r["outage_first_statement"], r["outage_statements_late"] = n, first.isoformat(), length
+    gap, d = one("""SELECT MAX(Gap_CHF), ARG_MAX(PositionDate, Gap_CHF) FROM v_position_gap_bank
+        WHERE BankKey = 'B06' AND PositionDate BETWEEN DATE '2026-09-22' AND DATE '2026-09-30'""")
+    r["pl_outage_gap_max_chf"], r["pl_outage_gap_date"] = gap, d.isoformat()
+    r["stale_mornings_share"] = one(
+        "SELECT AVG(CASE WHEN StaleAccounts > 0 THEN 1.0 ELSE 0.0 END) FROM v_position_gap_daily")[0]
+    return r
+
+
+def controls(con):
+    """Bank access, onboarding and control matrix figures, from SQL only."""
+    one = lambda q: con.execute(q).fetchone()
+    r = {}
+    r["leaver_mandates_open"], r["leaver_days_since"] = one("SELECT COUNT(*), MAX(DaysSinceLeaving) FROM v_leaver_mandates")
+    r["sod_conflicts"] = one("SELECT COUNT(*) FROM v_ebanking_sod")[0]
+    r["onboarding_mx_kyc_days_late"] = one(
+        "SELECT DaysLate FROM FactOnboarding WHERE NewEntityKey = 'SIG-MX01' AND Step = 'KYC approved'")[0]
+    r["onboarding_mx_open_steps"] = one("SELECT Steps - StepsDone FROM v_onboarding_status WHERE NewEntityKey = 'SIG-MX01'")[0]
+    r["onboarding_se_max_days_late"] = one("SELECT MaxDaysLate FROM v_onboarding_status WHERE NewEntityKey = 'SIG-SE01'")[0]
+    r["controls_tested_q3_2026"], r["controls_exceptions_q3_2026"], r["key_controls_exceptions_q3_2026"] = one(
+        "SELECT Tested, WithExceptions, KeyWithExceptions FROM v_control_summary WHERE QuarterEnd = DATE '2026-09-30'")
+    r["control_tests_with_exceptions"] = one("SELECT SUM(WithExceptions) FROM v_control_summary")[0]
+    r["tc12_breach_days"] = one("SELECT SUM(Exceptions) FROM FactControlTest WHERE ControlID = 'TC-12'")[0]
+    return r
 
 def main():
     con = connect()

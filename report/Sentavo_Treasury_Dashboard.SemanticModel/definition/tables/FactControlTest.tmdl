@@ -1,0 +1,71 @@
+table FactControlTest
+	lineageTag: 9b4a4cfd-b8a7-4541-b1dc-170650c8c3d9
+
+	column ControlID
+		dataType: string
+		lineageTag: 11824ebc-2ba6-4673-b56f-6a5914056321
+		summarizeBy: none
+		sourceColumn: ControlID
+
+		annotation SummarizationSetBy = Automatic
+
+	column QuarterEnd
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 79798075-7a63-4946-a0ed-fef133d0833e
+		summarizeBy: none
+		sourceColumn: QuarterEnd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Exceptions
+		dataType: int64
+		lineageTag: 696806b2-2bca-483e-9ce6-e3012be0ed3b
+		summarizeBy: none
+		sourceColumn: Exceptions
+
+		annotation SummarizationSetBy = Automatic
+
+	column Result
+		dataType: string
+		lineageTag: 8072e27e-b24f-4cb7-b283-d6237e8c96ef
+		summarizeBy: none
+		sourceColumn: Result
+
+		annotation SummarizationSetBy = Automatic
+
+	column TestBasis
+		dataType: string
+		lineageTag: c08e651a-265c-4c38-8ed3-63fe5ea35dc8
+		summarizeBy: none
+		sourceColumn: TestBasis
+
+		annotation SummarizationSetBy = Automatic
+
+	column RemediationDue
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 3a5f1513-e509-43f3-b43d-d54ef01bd5c5
+		summarizeBy: none
+		sourceColumn: RemediationDue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition FactControlTest = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactControlTest",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ControlID", type text}, {"QuarterEnd", type date}, {"Exceptions", Int64.Type}, {"Result", type text}, {"TestBasis", type text}, {"RemediationDue", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

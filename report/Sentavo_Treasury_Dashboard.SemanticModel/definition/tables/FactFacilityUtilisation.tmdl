@@ -1,0 +1,90 @@
+table FactFacilityUtilisation
+	lineageTag: 40f15e62-c0bc-46a9-966a-ab9664506071
+
+	column Date
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 3d9aa969-fb9f-4534-a92a-08df7cb7d72e
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FacilityKey
+		dataType: string
+		lineageTag: 4e2e0e24-ad00-424f-81bf-20ba753fdb8e
+		summarizeBy: none
+		sourceColumn: FacilityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Drawn_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 569f5f87-2c06-440f-a9f1-37d1c5ef666b
+		summarizeBy: sum
+		sourceColumn: Drawn_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Guarantees_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: ab85ef3f-3d40-4108-ab60-eb22d71c17ff
+		summarizeBy: sum
+		sourceColumn: Guarantees_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Utilised_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 11d2d39e-a254-4e40-b4f0-0ac2ea7d576f
+		summarizeBy: sum
+		sourceColumn: Utilised_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Available_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: c4419d30-710d-4b45-a5d8-68ed4e21d9af
+		summarizeBy: sum
+		sourceColumn: Available_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Utilisation
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e5504e00-31a1-49f4-908b-314e4ce56ffe
+		summarizeBy: none
+		sourceColumn: Utilisation
+
+		annotation SummarizationSetBy = Automatic
+
+	column SublimitUsage
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f7ead438-19cc-48e6-b43c-33c6bd82d06b
+		summarizeBy: none
+		sourceColumn: SublimitUsage
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactFacilityUtilisation = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactFacilityUtilisation",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Date", type date}, {"FacilityKey", type text}, {"Drawn_CHF", type number}, {"Guarantees_CHF", type number}, {"Utilised_CHF", type number}, {"Available_CHF", type number}, {"Utilisation", type number}, {"SublimitUsage", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
