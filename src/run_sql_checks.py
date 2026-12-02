@@ -105,6 +105,7 @@ def compute(con):
     r["fx_b01_spread_bps"] = one("SELECT Spread_bps FROM v_fx_by_bank WHERE BankKey = 'B01'")[0]
     r.update(hedging(con))
     r.update(facility(con))
+    r.update(cash_pool(con))
     return r
 
 
@@ -173,6 +174,31 @@ def facility(con):
     r["guarantees_due_90d"] = one("SELECT COUNT(*) FROM v_guarantee_register WHERE DaysToExpiry <= 90")[0]
     r["guarantees_no_renewal"], r["guarantees_no_renewal_chf"] = one(
         "SELECT COUNT(*), SUM(Amount_CHF) FROM v_guarantee_actions")
+    return r
+
+
+def cash_pool(con):
+    """Cash pool, intercompany and statement monitor figures, from SQL only."""
+    one = lambda q: con.execute(q).fetchone()
+    r = {}
+    first, days = one("""SELECT MIN(FirstDay), SUM(BusinessDays) FROM v_ic_limit_breaches WHERE PoolAccountID = 'PA-EUR-FR'""")
+    r["ic_fr_first_over_limit"], r["ic_fr_days_over_limit"] = first.isoformat(), int(days)
+    r["ic_fr_balance_asof"] = one("SELECT ICBalance_LC FROM v_ic_position WHERE PoolAccountID = 'PA-EUR-FR'")[0]
+    r["ic_de_balance_asof"] = one("SELECT ICBalance_LC FROM v_ic_position WHERE PoolAccountID = 'PA-EUR-DE'")[0]
+    r["eur_pool_net_asof"] = one("""SELECT NetFromParticipants_LC FROM v_pool_header_daily
+        WHERE Currency = 'EUR' AND Date = (SELECT MAX(Date) FROM v_pool_header_daily)""")[0]
+    r["ic_interest_fr_2026_chf"] = one("SELECT Interest_CHF FROM v_ic_interest_year WHERE Year = 2026 AND PoolAccountID = 'PA-EUR-FR'")[0]
+    r["ic_interest_de_2026_chf"] = one("SELECT Interest_CHF FROM v_ic_interest_year WHERE Year = 2026 AND PoolAccountID = 'PA-EUR-DE'")[0]
+    r["statements_on_time_share"] = one(
+        "SELECT AVG(CASE WHEN Status = 'On time' THEN 1.0 ELSE 0.0 END) FROM FactStatementArrival")[0]
+    r["b06_on_time_share"] = one("SELECT OnTimeShare FROM v_statement_kpis WHERE BankKey = 'B06'")[0]
+    n, first, length = one("SELECT COUNT(*), MIN(FirstStatement), MAX(StatementsLate) FROM v_statement_outages")
+    r["statement_outages"], r["outage_first_statement"], r["outage_statements_late"] = n, first.isoformat(), length
+    gap, d = one("""SELECT MAX(Gap_CHF), ARG_MAX(PositionDate, Gap_CHF) FROM v_position_gap_bank
+        WHERE BankKey = 'B06' AND PositionDate BETWEEN DATE '2026-09-22' AND DATE '2026-09-30'""")
+    r["pl_outage_gap_max_chf"], r["pl_outage_gap_date"] = gap, d.isoformat()
+    r["stale_mornings_share"] = one(
+        "SELECT AVG(CASE WHEN StaleAccounts > 0 THEN 1.0 ELSE 0.0 END) FROM v_position_gap_daily")[0]
     return r
 
 def main():

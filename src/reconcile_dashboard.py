@@ -137,6 +137,7 @@ def compute(data="data"):
     r["fx_b01_spread_bps"] = wavg(fx[fx["BankKey"] == "B01"])
     r.update(hedging(data))
     r.update(facility(data))
+    r.update(cash_pool(data))
     return r
 
 
@@ -265,6 +266,59 @@ def facility(data):
     r["guarantees_due_90d"] = int((live["Days"] <= 90).sum())
     act = live[(live["Days"] <= 90) & (live["RenewalRequested"] == "No")]
     r["guarantees_no_renewal"], r["guarantees_no_renewal_chf"] = len(act), act["Amount_CHF"].sum()
+    return r
+
+
+def cash_pool(data):
+    """Cash pool, intercompany and statement monitor figures, recomputed with pandas.
+
+    Intercompany balances are rebuilt from the opening position and the sweeps."""
+    data = Path(data)
+    rd = lambda name, dates=(): pd.read_csv(data / f"{name}.csv", parse_dates=list(dates))
+    pool = rd("DimPoolAccount").set_index("PoolAccountID")
+    sw = rd("FactPoolSweeps", ["Date"]).sort_values(["PoolAccountID", "Date"])
+    ii = rd("FactICInterest", ["Month"])
+    st = rd("FactStatementArrival", ["StatementDate"])
+    acc = rd("DimBankAccount")
+    rep = rd("FactReportedPosition", ["PositionDate"])
+    r = {}
+    sw["IC"] = sw.groupby("PoolAccountID")["Sweep_LC"].cumsum() + sw["PoolAccountID"].map(pool["OpeningICBalance_LC"])
+    fr = sw[sw["PoolAccountID"] == "PA-EUR-FR"].set_index("Date")["IC"]
+    over = fr < -pool.loc["PA-EUR-FR", "ICBorrowingLimit_LC"]
+    r["ic_fr_first_over_limit"] = over[over].index.min().date().isoformat()
+    r["ic_fr_days_over_limit"] = int(over.sum())
+    last = sw[sw["Date"] == sw["Date"].max()].set_index("PoolAccountID")["IC"]
+    r["ic_fr_balance_asof"], r["ic_de_balance_asof"] = last["PA-EUR-FR"], last["PA-EUR-DE"]
+    eur = [a for a in last.index if pool.loc[a, "Currency"] == "EUR"]
+    r["eur_pool_net_asof"] = last[eur].sum()
+    y = ii[ii["Month"].dt.year == 2026].groupby("PoolAccountID")["Interest_CHF"].sum()
+    r["ic_interest_fr_2026_chf"], r["ic_interest_de_2026_chf"] = y["PA-EUR-FR"], y["PA-EUR-DE"]
+    ontime = st["Status"] == "On time"
+    r["statements_on_time_share"] = ontime.mean()
+    b06 = st["AccountID"].isin(acc.loc[acc["BankKey"] == "B06", "AccountID"])
+    r["b06_on_time_share"] = ontime[b06].mean()
+    runs = []
+    for a, g in st.sort_values("StatementDate").groupby("AccountID"):
+        late = (g["Status"] != "On time").values
+        dates = g["StatementDate"].values
+        i = 0
+        while i < len(late):
+            if late[i]:
+                j = i
+                while j + 1 < len(late) and late[j + 1]:
+                    j += 1
+                if j - i + 1 >= 3:
+                    runs.append((pd.Timestamp(dates[i]), j - i + 1))
+                i = j + 1
+            else:
+                i += 1
+    r["statement_outages"] = len(runs)
+    r["outage_first_statement"] = min(runs)[0].date().isoformat()
+    r["outage_statements_late"] = max(n for _, n in runs)
+    pl = rep[(rep["BankKey"] == "B06") & rep["PositionDate"].between("2026-09-22", "2026-09-30")]
+    g = (pl.groupby("PositionDate")["Reported_CHF"].sum() - pl.groupby("PositionDate")["Actual_CHF"].sum())
+    r["pl_outage_gap_max_chf"], r["pl_outage_gap_date"] = g.max(), g.idxmax().date().isoformat()
+    r["stale_mornings_share"] = rep.groupby("PositionDate")["Stale"].any().mean()
     return r
 
 def main():

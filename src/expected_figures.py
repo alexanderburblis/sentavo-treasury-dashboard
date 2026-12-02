@@ -99,6 +99,22 @@ EXPECTED = {
     "guarantees_due_90d":           (11, 0, "{}"),
     "guarantees_no_renewal":        (2, 0, "{}"),
     "guarantees_no_renewal_chf":    (3.97e6, 0.005e6, "{:,.0f}"),
+    # Cash pool, intercompany and bank statements
+    "ic_fr_first_over_limit":       ("2026-07-06", None, "{}"),
+    "ic_fr_days_over_limit":        (56, 0, "{}"),
+    "ic_fr_balance_asof":           (-22.5e6, 0.05e6, "{:,.0f}"),
+    "ic_de_balance_asof":           (17.5e6, 0.05e6, "{:,.0f}"),
+    "eur_pool_net_asof":            (-2.28e6, 0.005e6, "{:,.0f}"),
+    "ic_interest_fr_2026_chf":      (-180.5e3, 0.5e3, "{:,.0f}"),
+    "ic_interest_de_2026_chf":      (301.7e3, 0.5e3, "{:,.0f}"),
+    "statements_on_time_share":     (0.992, 0.0005, "{:.1%}"),
+    "b06_on_time_share":            (0.960, 0.0005, "{:.1%}"),
+    "statement_outages":            (1, 0, "{}"),
+    "outage_first_statement":       ("2026-09-22", None, "{}"),
+    "outage_statements_late":       (4, 0, "{}"),
+    "pl_outage_gap_max_chf":        (1.49e6, 0.005e6, "{:,.0f}"),
+    "pl_outage_gap_date":           ("2026-09-28", None, "{}"),
+    "stale_mornings_share":         (0.19, 0.005, "{:.0%}"),
 }
 
 

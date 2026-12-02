@@ -16,7 +16,8 @@ Out:  data/sentavo_treasury_dataset.xlsx  (+ one CSV per table)
 Tables: dimensions, daily positions, deals, fees, issues, spreads, the 13-week
 cash forecast, a monthly treasury P&L (actual, budget, Q1 and Q2 reforecasts),
 a user-to-entity table for row-level security, the FX hedging programme
-(src/fx_hedging.py) and the credit facility with its covenant pack (src/facility.py).
+(src/fx_hedging.py), the credit facility with its covenant pack (src/facility.py) and
+the cash pool with the bank statement monitor (src/cash_pool.py).
 """
 
 from pathlib import Path
@@ -649,6 +650,8 @@ from fx_hedging import build as build_fx_hedging
 from facility import build as build_facility
 hedging_tables = build_fx_hedging(SEED, DAYS, START, END, AS_OF, fx, BENCH, position, dim_bank)
 facility_tables = build_facility(SEED, DAYS, START, END, AS_OF, fx, BENCH, position, treasury_pnl)
+from cash_pool import build as build_cash_pool
+cash_pool_tables = build_cash_pool(SEED, DAYS, START, END, AS_OF, fx, BENCH, acct_pos)
 
 dim_bank_out = dim_bank.drop(columns=["_spread_base"])
 dim_fund_out = dim_fund.drop(columns=["_spread_pct", "_target"])
@@ -674,6 +677,7 @@ tables = {
     "SecurityUserEntity": security_user_entity,
     **hedging_tables,
     **facility_tables,
+    **cash_pool_tables,
 }
 
 about = pd.DataFrame({"About this dataset": [

@@ -56,6 +56,12 @@ Row-level security has two roles on `DimEntity`: a static *Entity CFO – Poland
 
 `python src/covenant_pack.py` writes the quarterly covenant pack as it would go to the lenders, from the same SQL views ([example](reports/covenant_pack_2026-09-30.md)).
 
+### Cash pool and bank statements
+
+- **One participant has outgrown its intercompany limit.** In the EUR pool at Core Bank 4, every participant account is swept to zero each evening into the header account. From January 2026 Sentavo France's flows turn negative, and its intercompany balance first went past its EUR 15m borrowing limit on 6 July 2026. It has been over the limit on 56 business days and stands at EUR −22.5m today, while Germany lends EUR 17.5m to the pool. France has paid CHF 0.18m of intercompany interest in 2026 at the benchmark plus 0.60%. The EUR pool as a whole is now a net borrower of EUR 2.28m from the header.
+- **One bank stopped sending statements.** 99.2% of end-of-day statements arrive by 07:00. Regional Bank PL sent none for 22 to 25 September 2026, and the four arrived together on the morning of 28 September. That is the only run of three or more late statements on any account. During those days the 07:00 position used a balance up to four days old, which overstated cash at that bank by up to CHF 1.49m (on 28 September).
+- **Late statements are routine, so the position should say how fresh it is.** On 19% of mornings at least one balance in the 07:00 position was a day old. The position table marks every stale line.
+
 These come from scenarios built into the generator, so the data has something to find (see below). The point is the model, the measures and the checks, not the story.
 
 ## How the figures are checked
@@ -68,11 +74,11 @@ Every figure in this README is calculated three times, independently:
 | SQL | DuckDB views over the CSV files in [`sql/`](sql). `src/run_sql_checks.py` compares every README figure with the SQL result and runs the data-quality checks. | `python src/run_sql_checks.py` |
 | pandas | `src/reconcile_dashboard.py` recomputes the same figures with pandas. | `python src/reconcile_dashboard.py data` |
 
-`pytest` (209 tests) compares SQL with pandas for every figure and both with the values in [`src/expected_figures.py`](src/expected_figures.py), which are the numbers quoted above. It also checks that the P&L actuals tie back to the fee and FX deal tables, that the reforecasts carry actuals for closed months, that the fee step-change view finds exactly the two built-in price changes, and that the FX channel gap within each pair stays under 1 bp. If the README and the data drift apart, a test fails.
+`pytest` (248 tests) compares SQL with pandas for every figure and both with the values in [`src/expected_figures.py`](src/expected_figures.py), which are the numbers quoted above. It also checks that the P&L actuals tie back to the fee and FX deal tables, that the reforecasts carry actuals for closed months, that the fee step-change view finds exactly the two built-in price changes, and that the FX channel gap within each pair stays under 1 bp. If the README and the data drift apart, a test fails.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q          # 209 tests
+python -m pytest -q          # 248 tests
 ```
 
 ## SQL layer
@@ -89,6 +95,7 @@ The views in [`sql/`](sql) read the CSV files directly (DuckDB, no server):
 | `06_data_quality.sql` | Orphan keys, negative balances, duplicates and other checks, table row counts |
 | `07_deposits.sql` | Deposit pricing against the best quote and the benchmark, maturity ladder |
 | `09_fx_hedging.sql` | Cover by currency and horizon against the corridor, policy breaches, cover tied back to the hedge book, carry by currency, the realised result at the budget rate hedged and unhedged, a 10% sensitivity and MTM by bank |
+| `11_cash_pool_statements.sql` | Intercompany balances tied back to the sweeps, positions against each participant's limit, limit-breach episodes, the header's net position per pool, intercompany interest by year, statement on-time share by bank, statement outages, and the 07:00 position against the actual balance |
 | `10_facility_covenants.sql` | Facility use at each test date, the covenant pack with headroom and status, net interest rebuilt from its parts, cash and drawn balance tied back to their sources, the guarantee register with expiry buckets, the renewal follow-up list and each lender's position |
 | `08_fx_execution.sql` | FX volume, notional-weighted spread and half-spread cost by pair, bank (with share of wallet) and pair × channel |
 
@@ -127,6 +134,13 @@ Star schema, CHF reporting currency, October 2024 to September 2026 (business da
 | `FactFacilityUtilisation` | Day | drawn, guarantees, available, utilisation, sublimit usage |
 | `FactGuarantees` | Guarantee | entity, bank, type, beneficiary, amount, issue and expiry, renewal requested |
 | `FactCovenantTest` | Quarter-end | LTM EBITDA, net debt incl. RCF, LTM interest by component, interest income, equity, total assets, dividend, FX translation, ratios, limits, headroom, status |
+| `DimPoolAccount` | Pool account | header or participant, pool, bank, currency, intercompany borrowing limit, opening position |
+| `FactPoolSweeps` | Day × participant | operating flow, pre-sweep balance, sweep to the header |
+| `FactICBalance` | Day × participant | intercompany balance (LC, CHF) |
+| `FactICInterest` | Month × participant | average balance, rate, interest |
+| `DimBankAccount` | Bank account | entity, bank, currency, instrument, statement channel |
+| `FactStatementArrival` | Business day × account | statement date, due and arrival time, minutes late, status |
+| `FactReportedPosition` | Business day × account | balance used at 07:00, its date, the actual balance, stale flag |
 | `MarketBenchmarkRates` | Day × benchmark | SARON / €STR / SOFR (illustrative) |
 | `MarketFXRates` | Day × currency | CHF per unit (illustrative) |
 
@@ -158,6 +172,7 @@ The treasury P&L is built from the other tables, so actuals tie back to them: in
 - **Budget.** The budgets hold interest rates flat and don't know about the Core Bank 3 tariff increase.
 - **FX hedging programme** ([`src/fx_hedging.py`](src/fx_hedging.py), its own random stream, so every table above is unchanged). Forecast exposure in EUR, USD, GBP, PLN and SGD, hedged at each month-end towards a layered target with forwards priced by covered interest parity. The USD forecast rises 45% at the March 2026 month-end and USD hedges are not topped up for two month-ends. The EUR forecast is cut 35% at the November 2025 month-end and the excess is closed out at the January month-end. Budget rates are the September spot.
 - **Credit facility** ([`src/facility.py`](src/facility.py), its own random stream). A CHF 400m revolving facility, SARON + 0.90% with a commitment fee of 35% of the margin, and a CHF 90m guarantee sublimit that fills as new sites need rental and customs guarantees. CHF 60m is drawn as a dividend bridge in April–June 2025. CHF 260m is drawn for an acquisition on 14 April 2026 and rolled on 14 July with CHF 100m repaid. A one-off charge cuts Q2 2026 EBITDA to CHF 52m. Quarterly tests use the cash in the liquidity table and interest income from the treasury P&L. Before Q4 2024, where the dataset has no history, LTM interest income uses the Q4 2024 run rate. Two guarantees expire within 30 days of the last date without a renewal request.
+- **Cash pool and statements** ([`src/cash_pool.py`](src/cash_pool.py), its own random stream). Zero-balancing EUR and CHF pools with their own accounts. They show how the pool works and do not feed the liquidity table. Each participant's intercompany position follows a planned path with mean-reverting noise and a month-end dip, and Sentavo France turns into a borrower from January 2026. Intercompany interest is the benchmark plus 0.10% for lenders and plus 0.60% for borrowers. Statements are due by 07:00 the next business day, and Regional Bank PL sends none for 22 to 25 September 2026.
 
 ## Repository structure
 
@@ -168,7 +183,7 @@ report/  Sentavo_Treasury_Dashboard.pbip (Power BI Project: model and pages as t
          screenshots/, treasury_dark_theme.json
 sql/     DuckDB views
 reports/ covenant packs written by src/covenant_pack.py
-src/     generate_data.py (fixed seed), fx_hedging.py, facility.py,
+src/     generate_data.py (fixed seed), fx_hedging.py, facility.py, cash_pool.py,
          reconcile_dashboard.py (pandas), run_sql_checks.py (SQL),
          expected_figures.py (the README figures), covenant_pack.py
 tests/   pytest
