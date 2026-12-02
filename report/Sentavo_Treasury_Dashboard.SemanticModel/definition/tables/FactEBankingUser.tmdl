@@ -1,0 +1,71 @@
+table FactEBankingUser
+	lineageTag: 07c37c62-498b-41ec-97ca-847f339f3832
+
+	column UserID
+		dataType: string
+		lineageTag: 22b0a1c9-f32d-4d38-b157-68af56608f8a
+		summarizeBy: none
+		sourceColumn: UserID
+
+		annotation SummarizationSetBy = Automatic
+
+	column BankKey
+		dataType: string
+		lineageTag: 1403292e-290a-4738-b1c6-9923b913f113
+		summarizeBy: none
+		sourceColumn: BankKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column PersonID
+		dataType: string
+		lineageTag: f9838855-3f52-413b-b4f8-80d635dfb41f
+		summarizeBy: none
+		sourceColumn: PersonID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rights
+		dataType: string
+		lineageTag: cec06b30-e8f4-43b9-9c16-3ac3283e5860
+		summarizeBy: none
+		sourceColumn: Rights
+
+		annotation SummarizationSetBy = Automatic
+
+	column ActiveFrom
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 1bcb8b7e-4de5-4ff3-a3e9-10d23cbeb8a2
+		summarizeBy: none
+		sourceColumn: ActiveFrom
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ActiveTo
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 94ecb241-fd3e-4e39-aa34-38c322ee90eb
+		summarizeBy: none
+		sourceColumn: ActiveTo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition FactEBankingUser = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactEBankingUser",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"UserID", type text}, {"BankKey", type text}, {"PersonID", type text}, {"Rights", type text}, {"ActiveFrom", type date}, {"ActiveTo", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

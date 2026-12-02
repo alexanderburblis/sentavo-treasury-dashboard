@@ -1,0 +1,79 @@
+table DimPerson
+	lineageTag: 2bf544da-15e2-4c1a-9530-79b91229aad4
+
+	column PersonID
+		dataType: string
+		lineageTag: 5c2ff693-fd15-466f-aa58-3668bd2e7fe4
+		summarizeBy: none
+		sourceColumn: PersonID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: e032b9f6-6142-40dc-9eab-65cc5a6a354a
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Role
+		dataType: string
+		lineageTag: b139f976-28aa-48db-9842-a5d283ec76ad
+		summarizeBy: none
+		sourceColumn: Role
+
+		annotation SummarizationSetBy = Automatic
+
+	column EntityKey
+		dataType: string
+		lineageTag: 8bc1fcae-cba3-46bc-8bf8-f68ca3c07bf3
+		summarizeBy: none
+		sourceColumn: EntityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column LeaveDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: b7d2f0ad-8e54-4bf3-87c7-6dabae715354
+		summarizeBy: none
+		sourceColumn: LeaveDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column StartDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: abf24bd6-de0c-4ead-bb76-8a440388780a
+		summarizeBy: none
+		sourceColumn: StartDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Status
+		dataType: string
+		lineageTag: f77b0e32-9607-405e-a470-28bd1490d073
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimPerson = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="DimPerson",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"PersonID", type text}, {"Name", type text}, {"Role", type text}, {"EntityKey", type text}, {"LeaveDate", type date}, {"StartDate", type date}, {"Status", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

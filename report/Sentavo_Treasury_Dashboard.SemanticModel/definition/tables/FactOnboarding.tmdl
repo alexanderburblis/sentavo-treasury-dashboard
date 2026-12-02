@@ -1,0 +1,127 @@
+table FactOnboarding
+	lineageTag: 7f513c34-799a-4c8f-8125-b0ffd3d1b22f
+
+	column NewEntityKey
+		dataType: string
+		lineageTag: 189b8a6e-90ad-4fb2-86fa-8a3dba3e70db
+		summarizeBy: none
+		sourceColumn: NewEntityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column NewEntityName
+		dataType: string
+		lineageTag: 7f899680-985b-438c-a38f-ba236fc16695
+		summarizeBy: none
+		sourceColumn: NewEntityName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 9d17bef4-b81f-4b29-a950-6d9c6d9723bc
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: de79d4aa-ea39-4656-92fa-31f83479fb7a
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column BankKey
+		dataType: string
+		lineageTag: ddf9e865-98cc-43be-88e5-88d3a5f5db20
+		summarizeBy: none
+		sourceColumn: BankKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column StepNo
+		dataType: int64
+		lineageTag: 431fbb0e-ee5a-4043-8123-96711e1e9679
+		summarizeBy: none
+		sourceColumn: StepNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Step
+		dataType: string
+		lineageTag: d9a728a1-1a79-4990-bdb6-041c59c68131
+		summarizeBy: none
+		sourceColumn: Step
+
+		annotation SummarizationSetBy = Automatic
+
+	column PlannedDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 792980f9-03d5-4823-a918-fec10adaba52
+		summarizeBy: none
+		sourceColumn: PlannedDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ActualDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 0c3b0d64-32b8-4279-be4a-463f48288574
+		summarizeBy: none
+		sourceColumn: ActualDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Status
+		dataType: string
+		lineageTag: db1647a1-0bfb-433f-858d-f4f873902680
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Note
+		dataType: string
+		lineageTag: f500d639-25d0-4802-9567-10967c7ee74a
+		summarizeBy: none
+		sourceColumn: Note
+
+		annotation SummarizationSetBy = Automatic
+
+	column DaysLate
+		dataType: int64
+		lineageTag: 6deb00f5-7b0a-4593-a24e-120b09457e63
+		summarizeBy: none
+		sourceColumn: DaysLate
+
+		annotation SummarizationSetBy = Automatic
+
+	column Owner
+		dataType: string
+		lineageTag: 30e47032-d039-4750-a8c5-e07898e6c0be
+		summarizeBy: none
+		sourceColumn: Owner
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactOnboarding = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactOnboarding",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"NewEntityKey", type text}, {"NewEntityName", type text}, {"Country", type text}, {"Currency", type text}, {"BankKey", type text}, {"StepNo", Int64.Type}, {"Step", type text}, {"PlannedDate", type date}, {"ActualDate", type date}, {"Status", type text}, {"Note", type text}, {"DaysLate", Int64.Type}, {"Owner", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

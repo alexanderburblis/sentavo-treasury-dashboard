@@ -1,0 +1,151 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "b20bcb37f8a35308436d",
+  "position": {
+    "x": 648,
+    "y": 408,
+    "z": 9000,
+    "height": 296,
+    "width": 616,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimPoolAccount"
+                    }
+                  },
+                  "Property": "Pool"
+                }
+              },
+              "queryRef": "DimPoolAccount.Pool",
+              "nativeQueryRef": "Pool",
+              "displayName": "Pool"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimPoolAccount"
+                    }
+                  },
+                  "Property": "EntityKey"
+                }
+              },
+              "queryRef": "DimPoolAccount.EntityKey",
+              "nativeQueryRef": "EntityKey",
+              "displayName": "Entity"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimPoolAccount"
+                    }
+                  },
+                  "Property": "Currency"
+                }
+              },
+              "queryRef": "DimPoolAccount.Currency",
+              "nativeQueryRef": "Currency",
+              "displayName": "Ccy"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "IC Borrowing Limit LC"
+                }
+              },
+              "queryRef": "_Measures.IC Borrowing Limit LC",
+              "nativeQueryRef": "IC Borrowing Limit LC",
+              "displayName": "Borrowing limit"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "IC Balance Latest LC"
+                }
+              },
+              "queryRef": "_Measures.IC Balance Latest LC",
+              "nativeQueryRef": "IC Balance Latest LC",
+              "displayName": "IC balance today"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "IC Interest CHF Current Year"
+                }
+              },
+              "queryRef": "_Measures.IC Interest CHF Current Year",
+              "nativeQueryRef": "IC Interest CHF Current Year",
+              "displayName": "IC interest this year, CHF"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Intercompany positions and interest (positive = interest received by the participant)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

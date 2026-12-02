@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "ca30481932e0a88232f2",
+  "position": {
+    "x": 436,
+    "y": 14,
+    "z": 2000,
+    "height": 90,
+    "width": 202,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "IC Days Over Limit"
+                }
+              },
+              "queryRef": "_Measures.IC Days Over Limit",
+              "nativeQueryRef": "IC Days Over Limit",
+              "displayName": "Days over IC limit"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

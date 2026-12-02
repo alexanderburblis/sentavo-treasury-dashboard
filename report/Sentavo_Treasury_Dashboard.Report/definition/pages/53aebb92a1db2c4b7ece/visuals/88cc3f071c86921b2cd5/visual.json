@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "88cc3f071c86921b2cd5",
+  "position": {
+    "x": 856,
+    "y": 14,
+    "z": 4000,
+    "height": 90,
+    "width": 202,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Statements Late"
+                }
+              },
+              "queryRef": "_Measures.Statements Late",
+              "nativeQueryRef": "Statements Late",
+              "displayName": "Statements late"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

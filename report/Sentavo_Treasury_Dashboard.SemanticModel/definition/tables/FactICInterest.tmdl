@@ -1,0 +1,96 @@
+table FactICInterest
+	lineageTag: f96daca2-add8-4b72-a8fe-2a86b8a38658
+
+	column Month
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 8c10af05-021c-4321-b858-50930c18f5e8
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PoolAccountID
+		dataType: string
+		lineageTag: 1e31bdd0-8c17-4be1-a2c9-5ca734a5f910
+		summarizeBy: none
+		sourceColumn: PoolAccountID
+
+		annotation SummarizationSetBy = Automatic
+
+	column EntityKey
+		dataType: string
+		lineageTag: c74ce2a1-cad5-4c00-94c3-c3b9eac77c1f
+		summarizeBy: none
+		sourceColumn: EntityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 0b821b4b-3e7f-4987-89ed-517e693adcb5
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column AvgICBalance_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: eb3162de-e847-42c1-8b43-9b71801d59b8
+		summarizeBy: sum
+		sourceColumn: AvgICBalance_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column AvgRate_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: f8c21e4e-615b-4034-b2da-07e2204b770d
+		summarizeBy: none
+		sourceColumn: AvgRate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column Interest_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: 6964ef44-9525-4f8f-9b27-7e40728f6d44
+		summarizeBy: sum
+		sourceColumn: Interest_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column Interest_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 6e60c374-8a48-4e32-86f5-4b003eb7339c
+		summarizeBy: sum
+		sourceColumn: Interest_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Direction
+		dataType: string
+		lineageTag: 6ace7ab2-39f8-4dc4-8f9a-37780e815fe0
+		summarizeBy: none
+		sourceColumn: Direction
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactICInterest = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactICInterest",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Month", type date}, {"PoolAccountID", type text}, {"EntityKey", type text}, {"Currency", type text}, {"AvgICBalance_LC", type number}, {"AvgRate_pct", type number}, {"Interest_LC", type number}, {"Interest_CHF", type number}, {"Direction", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

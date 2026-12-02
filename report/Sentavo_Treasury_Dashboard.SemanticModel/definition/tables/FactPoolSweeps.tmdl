@@ -1,0 +1,97 @@
+table FactPoolSweeps
+	lineageTag: 398d7d52-1adc-458e-a619-a3976d850f7d
+
+	column Date
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: f0a73249-c0bb-44c3-a364-c8fdc191c7eb
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PoolAccountID
+		dataType: string
+		lineageTag: 9fc6c4ee-398a-4137-9646-e10a26455f8b
+		summarizeBy: none
+		sourceColumn: PoolAccountID
+
+		annotation SummarizationSetBy = Automatic
+
+	column EntityKey
+		dataType: string
+		lineageTag: a6ba2882-4bd4-431b-8846-78e7515f8535
+		summarizeBy: none
+		sourceColumn: EntityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: ee0403ce-72bb-4314-bed8-0ddb7188b10a
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column OpeningBalance_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: 85e455f5-beab-423a-9748-652709d1df16
+		summarizeBy: sum
+		sourceColumn: OpeningBalance_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column OperatingFlow_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: a823c6ce-fdfe-469b-adc6-425f7608eaff
+		summarizeBy: sum
+		sourceColumn: OperatingFlow_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column PreSweepBalance_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: 1d359dba-8aad-4daf-b5c0-d71889642ec6
+		summarizeBy: sum
+		sourceColumn: PreSweepBalance_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sweep_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: 3354bffe-7ea8-41c3-af3e-ea837c29ac6d
+		summarizeBy: sum
+		sourceColumn: Sweep_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column ClosingBalance_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: 3148e195-146c-43a7-8156-a6283075e60c
+		summarizeBy: sum
+		sourceColumn: ClosingBalance_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactPoolSweeps = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactPoolSweeps",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Date", type date}, {"PoolAccountID", type text}, {"EntityKey", type text}, {"Currency", type text}, {"OpeningBalance_LC", type number}, {"OperatingFlow_LC", type number}, {"PreSweepBalance_LC", type number}, {"Sweep_LC", type number}, {"ClosingBalance_LC", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,92 @@
+table DimPoolAccount
+	lineageTag: 3202a1e1-aadc-4cef-838d-ba6c6f18f709
+
+	column PoolAccountID
+		dataType: string
+		lineageTag: 997fcf72-61f0-45ed-ab22-c837fd385d68
+		summarizeBy: none
+		sourceColumn: PoolAccountID
+
+		annotation SummarizationSetBy = Automatic
+
+	column EntityKey
+		dataType: string
+		lineageTag: a2019fb1-9ca5-48e3-b126-14680a25a692
+		summarizeBy: none
+		sourceColumn: EntityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column BankKey
+		dataType: string
+		lineageTag: 1aa3e43b-580d-4b8c-8f90-ec08b7c3b359
+		summarizeBy: none
+		sourceColumn: BankKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 0fac6144-e70c-45e0-a472-b9e4a68adb3e
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pool
+		dataType: string
+		lineageTag: c6fd2a39-3f16-42bf-9d94-1ed3abf3e610
+		summarizeBy: none
+		sourceColumn: Pool
+
+		annotation SummarizationSetBy = Automatic
+
+	column Role
+		dataType: string
+		lineageTag: 06512467-5101-4a8c-ab42-a81ad9f8a850
+		summarizeBy: none
+		sourceColumn: Role
+
+		annotation SummarizationSetBy = Automatic
+
+	column ICBorrowingLimit_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: 56e4a07a-037f-4ca7-a7a5-51965fefea21
+		summarizeBy: sum
+		sourceColumn: ICBorrowingLimit_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column TargetBalance_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: 1fd12d9f-e05d-4c1a-91d7-c1e8814d8b9e
+		summarizeBy: sum
+		sourceColumn: TargetBalance_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column OpeningICBalance_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: 209360ff-082f-4605-852a-d3807c06541f
+		summarizeBy: sum
+		sourceColumn: OpeningICBalance_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimPoolAccount = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="DimPoolAccount",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"PoolAccountID", type text}, {"EntityKey", type text}, {"BankKey", type text}, {"Currency", type text}, {"Pool", type text}, {"Role", type text}, {"ICBorrowingLimit_LC", type number}, {"TargetBalance_LC", type number}, {"OpeningICBalance_LC", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

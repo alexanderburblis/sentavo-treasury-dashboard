@@ -224,3 +224,27 @@ relationship 5a08c04c-de22-4104-9088-a8b8551e4803
 relationship e87bace2-cbd3-4871-b187-f94645636a90
 	fromColumn: FactFacilityUtilisation.FacilityKey
 	toColumn: DimFacility.FacilityKey
+
+relationship 7f61659c-816f-47ba-9d0e-fb4032e2e1cd
+	fromColumn: FactPoolSweeps.PoolAccountID
+	toColumn: DimPoolAccount.PoolAccountID
+
+relationship 246bc6a6-82d7-4d1f-96b6-01ff1a2e0023
+	fromColumn: FactICBalance.PoolAccountID
+	toColumn: DimPoolAccount.PoolAccountID
+
+relationship 5443855d-7b4c-4447-bba4-1b03753f1d72
+	fromColumn: FactICInterest.PoolAccountID
+	toColumn: DimPoolAccount.PoolAccountID
+
+relationship c0b5a595-9cf4-4373-9660-8fc69f273a55
+	fromColumn: FactSignatory.PersonID
+	toColumn: DimPerson.PersonID
+
+relationship 2f58927a-770e-45d3-93b9-6c8e7ae8bc7e
+	fromColumn: FactEBankingUser.PersonID
+	toColumn: DimPerson.PersonID
+
+relationship 169e4648-9707-4bbc-a101-5b8300cdb5df
+	fromColumn: FactControlTest.ControlID
+	toColumn: DimControl.ControlID

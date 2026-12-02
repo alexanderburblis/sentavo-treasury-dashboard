@@ -968,6 +968,120 @@ table _Measures
 		displayFolder: 11 Facility & covenants
 		lineageTag: 596fa85a-7f21-4342-bbea-c668f941c2ab
 
+	measure 'Pool As Of' = CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) )
+		formatString: dd.mm.yyyy
+		displayFolder: 12 Cash pool & statements
+		lineageTag: c1393475-d563-43a4-b3a9-03a49d077a1a
+
+	measure 'IC Balance EUR' = CALCULATE ( SUM ( FactICBalance[ICBalance_LC] ), FactICBalance[Currency] = "EUR" )
+		formatString: #,0
+		displayFolder: 12 Cash pool & statements
+		lineageTag: 6df17dd8-7109-48e9-aeea-1cb09ab6cf75
+
+	measure 'IC Balance Latest LC' = VAR _d = CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) ) RETURN CALCULATE ( SUM ( FactICBalance[ICBalance_LC] ), FactICBalance[Date] = _d )
+		formatString: #,0
+		displayFolder: 12 Cash pool & statements
+		lineageTag: 45f0c81f-b1b8-45cf-94ce-b50fa9e6d461
+
+	measure 'EUR Pool Net IC' = VAR _d = CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) ) RETURN CALCULATE ( SUM ( FactICBalance[ICBalance_LC] ), FactICBalance[Date] = _d, FactICBalance[Currency] = "EUR" )
+		formatString: #,0
+		displayFolder: 12 Cash pool & statements
+		lineageTag: 280b8119-389c-4cb3-9399-d1e0e237617d
+
+	measure 'Largest IC Borrowing EUR' = VAR _d = CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) ) RETURN MINX ( VALUES ( FactICBalance[PoolAccountID] ), CALCULATE ( SUM ( FactICBalance[ICBalance_LC] ), FactICBalance[Date] = _d, FactICBalance[Currency] = "EUR" ) )
+		formatString: #,0
+		displayFolder: 12 Cash pool & statements
+		lineageTag: f81a2440-a63a-4b96-930b-72c1156ca632
+
+	measure 'IC Days Over Limit' = COUNTROWS ( FILTER ( FactICBalance, NOT ISBLANK ( RELATED ( DimPoolAccount[ICBorrowingLimit_LC] ) ) && FactICBalance[ICBalance_LC] < - RELATED ( DimPoolAccount[ICBorrowingLimit_LC] ) ) ) + 0
+		formatString: 0
+		displayFolder: 12 Cash pool & statements
+		lineageTag: 768978e3-21c8-4ffd-b5df-b80953e0c786
+
+	measure 'IC Borrowing Limit LC' = MAX ( DimPoolAccount[ICBorrowingLimit_LC] )
+		formatString: #,0
+		displayFolder: 12 Cash pool & statements
+		lineageTag: a7b083c1-a1ff-4800-8b03-37b3ccc097d1
+
+	measure 'IC Interest CHF Current Year' = VAR _d = CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) ) RETURN CALCULATE ( SUM ( FactICInterest[Interest_CHF] ), FILTER ( ALL ( FactICInterest[Month] ), YEAR ( FactICInterest[Month] ) = YEAR ( _d ) ) )
+		formatString: #,0
+		displayFolder: 12 Cash pool & statements
+		lineageTag: 60d3d2a9-f148-44a0-b411-908309bbf36b
+
+	measure 'Statements Received' = COUNTROWS ( FactStatementArrival )
+		formatString: 0
+		displayFolder: 12 Cash pool & statements
+		lineageTag: a8836e5d-e378-4968-be84-ad53cfda5235
+
+	measure 'Statements Late' = CALCULATE ( COUNTROWS ( FactStatementArrival ), FactStatementArrival[Status] <> "On time" ) + 0
+		formatString: 0
+		displayFolder: 12 Cash pool & statements
+		lineageTag: 7a474b68-0e6e-479f-b6a7-ef82c117092e
+
+	measure 'Statements On Time %' = DIVIDE ( CALCULATE ( COUNTROWS ( FactStatementArrival ), FactStatementArrival[Status] = "On time" ), COUNTROWS ( FactStatementArrival ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 12 Cash pool & statements
+		lineageTag: 5909e6d8-3cea-41be-a4cd-4c57c0c06546
+
+	measure 'Statement On Time Target' = 0.99
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 12 Cash pool & statements
+		lineageTag: 99cc9f13-b462-4116-ae6e-3101c25f1e49
+
+	measure 'Statement Hours Late' = VAR _m = SUM ( FactStatementArrival[MinutesLate] ) RETURN IF ( _m > 0, _m / 60 )
+		formatString: 0.0
+		displayFolder: 12 Cash pool & statements
+		lineageTag: 8b8909e5-6c95-4ed4-aa15-8d8e4f874053
+
+	measure 'Stale Mornings %' = VAR _days = VALUES ( FactReportedPosition[PositionDate] ) RETURN DIVIDE ( COUNTROWS ( FILTER ( _days, CALCULATE ( COUNTROWS ( FactReportedPosition ), FactReportedPosition[Stale] = TRUE () ) > 0 ) ), COUNTROWS ( _days ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 12 Cash pool & statements
+		lineageTag: efbe9031-40bc-481e-84fc-feb7acf5b197
+
+	measure 'Leaver Mandates Open' = VAR _d = CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) ) RETURN COUNTROWS ( FILTER ( FactSignatory, ( ISBLANK ( FactSignatory[ValidTo] ) || FactSignatory[ValidTo] > _d ) && NOT ISBLANK ( RELATED ( DimPerson[LeaveDate] ) ) && RELATED ( DimPerson[LeaveDate] ) < _d ) ) + 0
+		formatString: 0
+		displayFolder: 13 Bank access & controls
+		lineageTag: cd6c79b8-f078-40e3-b529-675186a00109
+
+	measure 'Leaver Days Since Leaving' = VAR _d = CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) ) RETURN MAXX ( FILTER ( FactSignatory, ( ISBLANK ( FactSignatory[ValidTo] ) || FactSignatory[ValidTo] > _d ) && NOT ISBLANK ( RELATED ( DimPerson[LeaveDate] ) ) && RELATED ( DimPerson[LeaveDate] ) < _d ), INT ( _d - RELATED ( DimPerson[LeaveDate] ) ) )
+		formatString: 0
+		displayFolder: 13 Bank access & controls
+		lineageTag: 04a294c7-4f1b-45ce-9c88-bca1d3336ba5
+
+	measure 'Onboarding Steps Open' = COUNTROWS ( FILTER ( FactOnboarding, FactOnboarding[Status] <> "Done" ) ) + 0
+		formatString: 0
+		displayFolder: 13 Bank access & controls
+		lineageTag: 56f16992-199a-4a64-8c12-04937d27bc60
+
+	measure 'Controls With Exceptions' = COUNTROWS ( FILTER ( FactControlTest, FactControlTest[Exceptions] > 0 ) ) + 0
+		formatString: 0
+		displayFolder: 13 Bank access & controls
+		lineageTag: 3ab76ed8-6d07-4745-be25-39f5116352bf
+
+	measure 'Controls Tested Latest Quarter' = VAR _q = CALCULATE ( MAX ( FactControlTest[QuarterEnd] ), ALL ( FactControlTest ) ) RETURN CALCULATE ( COUNTROWS ( FactControlTest ), FactControlTest[QuarterEnd] = _q ) + 0
+		formatString: 0
+		displayFolder: 13 Bank access & controls
+		lineageTag: 0509d916-d6bf-4889-bdad-8914e6137a7c
+
+	measure 'Controls With Exceptions Latest Quarter' = VAR _q = CALCULATE ( MAX ( FactControlTest[QuarterEnd] ), ALL ( FactControlTest ) ) RETURN COUNTROWS ( FILTER ( FactControlTest, FactControlTest[QuarterEnd] = _q && FactControlTest[Exceptions] > 0 ) ) + 0
+		formatString: 0
+		displayFolder: 13 Bank access & controls
+		lineageTag: 45d20209-236b-42f2-a7e1-181c6fe2b8f8
+
+	measure 'Key Controls With Exceptions Latest Quarter' = VAR _q = CALCULATE ( MAX ( FactControlTest[QuarterEnd] ), ALL ( FactControlTest ) ) RETURN COUNTROWS ( FILTER ( FactControlTest, FactControlTest[QuarterEnd] = _q && FactControlTest[Exceptions] > 0 && RELATED ( DimControl[KeyControl] ) = "Yes" ) ) + 0
+		formatString: 0
+		displayFolder: 13 Bank access & controls
+		lineageTag: 88221e01-5082-4000-a2bf-8fb6c5af3e9c
+
+	measure 'Latest Control Result' = VAR _q = CALCULATE ( MAX ( FactControlTest[QuarterEnd] ), ALL ( FactControlTest ) ) RETURN CALCULATE ( MAX ( FactControlTest[Result] ), FactControlTest[QuarterEnd] = _q )
+		displayFolder: 13 Bank access & controls
+		lineageTag: 33f09839-6bba-45d5-ae7e-40e45fd6ab19
+
+	measure 'Latest Control Exceptions' = VAR _q = CALCULATE ( MAX ( FactControlTest[QuarterEnd] ), ALL ( FactControlTest ) ) RETURN CALCULATE ( SUM ( FactControlTest[Exceptions] ), FactControlTest[QuarterEnd] = _q )
+		formatString: 0
+		displayFolder: 13 Bank access & controls
+		lineageTag: 1ce366fa-f7a0-459a-a33f-222a428e1de2
+
 	column Column1
 		dataType: string
 		lineageTag: 67a18a03-ae0c-44f8-b9be-a87e084aea8d

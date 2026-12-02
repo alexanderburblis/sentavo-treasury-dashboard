@@ -1,5 +1,5 @@
 // Sentavo Treasury Control Tower: measures
-// All measures live in the _Measures table, in display folders 1 to 9.
+// All measures live in the _Measures table, in display folders 1 to 13.
 // Reporting currency is CHF. The model itself is saved as a Power BI Project:
 // report/Sentavo_Treasury_Dashboard.SemanticModel/definition (TMDL). This file
 // is a readable copy of the measures, the calculation group and the RLS roles.
@@ -894,3 +894,99 @@ DimEntity[EntityKey]
 // 11 Facility & covenants
 [Guarantees Without Renewal] =
     VAR _d = CALCULATE ( MAX ( FactCovenantTest[TestDate] ), ALL ( FactCovenantTest ) ) RETURN COUNTROWS ( FILTER ( FactGuarantees, FactGuarantees[ExpiryDate] > _d && FactGuarantees[ExpiryDate] <= _d + 90 && FactGuarantees[RenewalRequested] = "No" ) ) + 0
+
+// ---------------------------------------------------------------------------
+// 12 Cash pool & statements and 13 Bank access & controls
+// ---------------------------------------------------------------------------
+
+// 12 Cash pool & statements
+[Pool As Of] =
+    CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) )
+
+// 12 Cash pool & statements
+[IC Balance EUR] =
+    CALCULATE ( SUM ( FactICBalance[ICBalance_LC] ), FactICBalance[Currency] = "EUR" )
+
+// 12 Cash pool & statements
+[IC Balance Latest LC] =
+    VAR _d = CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) ) RETURN CALCULATE ( SUM ( FactICBalance[ICBalance_LC] ), FactICBalance[Date] = _d )
+
+// 12 Cash pool & statements
+[EUR Pool Net IC] =
+    VAR _d = CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) ) RETURN CALCULATE ( SUM ( FactICBalance[ICBalance_LC] ), FactICBalance[Date] = _d, FactICBalance[Currency] = "EUR" )
+
+// 12 Cash pool & statements
+[Largest IC Borrowing EUR] =
+    VAR _d = CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) ) RETURN MINX ( VALUES ( FactICBalance[PoolAccountID] ), CALCULATE ( SUM ( FactICBalance[ICBalance_LC] ), FactICBalance[Date] = _d, FactICBalance[Currency] = "EUR" ) )
+
+// 12 Cash pool & statements
+[IC Days Over Limit] =
+    COUNTROWS ( FILTER ( FactICBalance, NOT ISBLANK ( RELATED ( DimPoolAccount[ICBorrowingLimit_LC] ) ) && FactICBalance[ICBalance_LC] < - RELATED ( DimPoolAccount[ICBorrowingLimit_LC] ) ) ) + 0
+
+// 12 Cash pool & statements
+[IC Borrowing Limit LC] =
+    MAX ( DimPoolAccount[ICBorrowingLimit_LC] )
+
+// 12 Cash pool & statements
+[IC Interest CHF Current Year] =
+    VAR _d = CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) ) RETURN CALCULATE ( SUM ( FactICInterest[Interest_CHF] ), FILTER ( ALL ( FactICInterest[Month] ), YEAR ( FactICInterest[Month] ) = YEAR ( _d ) ) )
+
+// 12 Cash pool & statements
+[Statements Received] =
+    COUNTROWS ( FactStatementArrival )
+
+// 12 Cash pool & statements
+[Statements Late] =
+    CALCULATE ( COUNTROWS ( FactStatementArrival ), FactStatementArrival[Status] <> "On time" ) + 0
+
+// 12 Cash pool & statements
+[Statements On Time %] =
+    DIVIDE ( CALCULATE ( COUNTROWS ( FactStatementArrival ), FactStatementArrival[Status] = "On time" ), COUNTROWS ( FactStatementArrival ) )
+
+// 12 Cash pool & statements
+[Statement On Time Target] =
+    0.99
+
+// 12 Cash pool & statements
+[Statement Hours Late] =
+    VAR _m = SUM ( FactStatementArrival[MinutesLate] ) RETURN IF ( _m > 0, _m / 60 )
+
+// 12 Cash pool & statements
+[Stale Mornings %] =
+    VAR _days = VALUES ( FactReportedPosition[PositionDate] ) RETURN DIVIDE ( COUNTROWS ( FILTER ( _days, CALCULATE ( COUNTROWS ( FactReportedPosition ), FactReportedPosition[Stale] = TRUE () ) > 0 ) ), COUNTROWS ( _days ) )
+
+// 13 Bank access & controls
+[Leaver Mandates Open] =
+    VAR _d = CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) ) RETURN COUNTROWS ( FILTER ( FactSignatory, ( ISBLANK ( FactSignatory[ValidTo] ) || FactSignatory[ValidTo] > _d ) && NOT ISBLANK ( RELATED ( DimPerson[LeaveDate] ) ) && RELATED ( DimPerson[LeaveDate] ) < _d ) ) + 0
+
+// 13 Bank access & controls
+[Leaver Days Since Leaving] =
+    VAR _d = CALCULATE ( MAX ( FactICBalance[Date] ), ALL ( FactICBalance ) ) RETURN MAXX ( FILTER ( FactSignatory, ( ISBLANK ( FactSignatory[ValidTo] ) || FactSignatory[ValidTo] > _d ) && NOT ISBLANK ( RELATED ( DimPerson[LeaveDate] ) ) && RELATED ( DimPerson[LeaveDate] ) < _d ), INT ( _d - RELATED ( DimPerson[LeaveDate] ) ) )
+
+// 13 Bank access & controls
+[Onboarding Steps Open] =
+    COUNTROWS ( FILTER ( FactOnboarding, FactOnboarding[Status] <> "Done" ) ) + 0
+
+// 13 Bank access & controls
+[Controls With Exceptions] =
+    COUNTROWS ( FILTER ( FactControlTest, FactControlTest[Exceptions] > 0 ) ) + 0
+
+// 13 Bank access & controls
+[Controls Tested Latest Quarter] =
+    VAR _q = CALCULATE ( MAX ( FactControlTest[QuarterEnd] ), ALL ( FactControlTest ) ) RETURN CALCULATE ( COUNTROWS ( FactControlTest ), FactControlTest[QuarterEnd] = _q ) + 0
+
+// 13 Bank access & controls
+[Controls With Exceptions Latest Quarter] =
+    VAR _q = CALCULATE ( MAX ( FactControlTest[QuarterEnd] ), ALL ( FactControlTest ) ) RETURN COUNTROWS ( FILTER ( FactControlTest, FactControlTest[QuarterEnd] = _q && FactControlTest[Exceptions] > 0 ) ) + 0
+
+// 13 Bank access & controls
+[Key Controls With Exceptions Latest Quarter] =
+    VAR _q = CALCULATE ( MAX ( FactControlTest[QuarterEnd] ), ALL ( FactControlTest ) ) RETURN COUNTROWS ( FILTER ( FactControlTest, FactControlTest[QuarterEnd] = _q && FactControlTest[Exceptions] > 0 && RELATED ( DimControl[KeyControl] ) = "Yes" ) ) + 0
+
+// 13 Bank access & controls
+[Latest Control Result] =
+    VAR _q = CALCULATE ( MAX ( FactControlTest[QuarterEnd] ), ALL ( FactControlTest ) ) RETURN CALCULATE ( MAX ( FactControlTest[Result] ), FactControlTest[QuarterEnd] = _q )
+
+// 13 Bank access & controls
+[Latest Control Exceptions] =
+    VAR _q = CALCULATE ( MAX ( FactControlTest[QuarterEnd] ), ALL ( FactControlTest ) ) RETURN CALCULATE ( SUM ( FactControlTest[Exceptions] ), FactControlTest[QuarterEnd] = _q )

@@ -1,0 +1,70 @@
+table FactICBalance
+	lineageTag: 80a4c477-40ab-4120-8df0-9c562511a2b5
+
+	column Date
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 73762552-ba21-49a2-afc2-5b617ad26b6c
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column EntityKey
+		dataType: string
+		lineageTag: 9fe3461e-b7a9-4816-a817-f8df2c5ab777
+		summarizeBy: none
+		sourceColumn: EntityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column PoolAccountID
+		dataType: string
+		lineageTag: c70e4a73-5de7-4812-a3b7-46a04c51a166
+		summarizeBy: none
+		sourceColumn: PoolAccountID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 3cc57ad4-bc5b-4341-b6f7-5d67a9138b90
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column ICBalance_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: 32e7e620-b639-4e66-87cf-b1a5c81db144
+		summarizeBy: sum
+		sourceColumn: ICBalance_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column ICBalance_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 356982e6-5410-4711-b549-da470075d9dc
+		summarizeBy: sum
+		sourceColumn: ICBalance_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactICBalance = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactICBalance",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Date", type date}, {"EntityKey", type text}, {"PoolAccountID", type text}, {"Currency", type text}, {"ICBalance_LC", type number}, {"ICBalance_CHF", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

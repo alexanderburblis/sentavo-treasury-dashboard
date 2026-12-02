@@ -1,0 +1,89 @@
+table FactReportedPosition
+	lineageTag: 312bc0b6-6d8b-4552-80e6-62b3aecf8af4
+
+	column PositionDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 0ff612f1-0b60-4fde-ab59-0d5370fcc248
+		summarizeBy: none
+		sourceColumn: PositionDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column AccountID
+		dataType: string
+		lineageTag: afa8dc97-5416-4073-ba96-c115f98e1b7d
+		summarizeBy: none
+		sourceColumn: AccountID
+
+		annotation SummarizationSetBy = Automatic
+
+	column BalanceAsOf
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 4b9bb333-3ace-4173-8a4e-2b3a11c262bb
+		summarizeBy: none
+		sourceColumn: BalanceAsOf
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Reported_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 196a25af-a5d3-4ab6-8812-d051dddb6de8
+		summarizeBy: sum
+		sourceColumn: Reported_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actual_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 3611d8ab-6249-41cd-a479-ccc21cfecb88
+		summarizeBy: sum
+		sourceColumn: Actual_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Stale
+		dataType: boolean
+		lineageTag: abf79ba1-2596-47d1-b3c7-07365d1853a0
+		summarizeBy: none
+		sourceColumn: Stale
+
+		annotation SummarizationSetBy = Automatic
+
+	column BankKey
+		dataType: string
+		lineageTag: 2193f156-ecab-4618-8f48-1307b3204f3c
+		summarizeBy: none
+		sourceColumn: BankKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column EntityKey
+		dataType: string
+		lineageTag: d19daf7b-eef2-4bec-b453-2556aeab5f59
+		summarizeBy: none
+		sourceColumn: EntityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactReportedPosition = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactReportedPosition",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"PositionDate", type date}, {"AccountID", type text}, {"BalanceAsOf", type date}, {"Reported_CHF", type number}, {"Actual_CHF", type number}, {"Stale", type logical}, {"BankKey", type text}, {"EntityKey", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

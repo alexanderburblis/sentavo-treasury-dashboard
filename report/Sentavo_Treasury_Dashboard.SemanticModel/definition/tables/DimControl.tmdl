@@ -1,0 +1,81 @@
+table DimControl
+	lineageTag: 99adc17f-f4dc-4e79-a7b2-7b91b8be3dd0
+
+	column ControlID
+		dataType: string
+		lineageTag: 14619524-7b23-4003-97d9-984fc834a110
+		summarizeBy: none
+		sourceColumn: ControlID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Area
+		dataType: string
+		lineageTag: abb73ff6-9722-4ce5-9cc6-6d1c3bb23e0e
+		summarizeBy: none
+		sourceColumn: Area
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: a0bf7ee8-ac1d-4cd8-afd5-8d8c25d7882c
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column Frequency
+		dataType: string
+		lineageTag: 8a7ea0c8-831f-48e9-8337-7a934a0a350e
+		summarizeBy: none
+		sourceColumn: Frequency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Owner
+		dataType: string
+		lineageTag: 0361baf5-18c5-4a3f-9b72-e52cbb7ffd65
+		summarizeBy: none
+		sourceColumn: Owner
+
+		annotation SummarizationSetBy = Automatic
+
+	column KeyControl
+		dataType: string
+		lineageTag: a941a10a-3050-4bca-967f-77a0e63bbbc0
+		summarizeBy: none
+		sourceColumn: KeyControl
+
+		annotation SummarizationSetBy = Automatic
+
+	column Assertion
+		dataType: string
+		lineageTag: 841a0cee-bff5-4111-ab69-150831412bd5
+		summarizeBy: none
+		sourceColumn: Assertion
+
+		annotation SummarizationSetBy = Automatic
+
+	column TestBasis
+		dataType: string
+		lineageTag: d04fdc02-245f-461d-8b9b-5e74e1a1cd11
+		summarizeBy: none
+		sourceColumn: TestBasis
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimControl = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="DimControl",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ControlID", type text}, {"Area", type text}, {"Description", type text}, {"Frequency", type text}, {"Owner", type text}, {"KeyControl", type text}, {"Assertion", type text}, {"TestBasis", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
