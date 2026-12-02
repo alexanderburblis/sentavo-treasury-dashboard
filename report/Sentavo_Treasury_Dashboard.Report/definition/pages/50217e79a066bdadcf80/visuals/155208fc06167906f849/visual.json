@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "155208fc06167906f849",
+  "position": {
+    "x": 856,
+    "y": 14,
+    "z": 4000,
+    "height": 90,
+    "width": 202,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "EBITDA Drop to Breach %"
+                }
+              },
+              "queryRef": "_Measures.EBITDA Drop to Breach %",
+              "nativeQueryRef": "EBITDA Drop to Breach %",
+              "displayName": "EBITDA fall before breach"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

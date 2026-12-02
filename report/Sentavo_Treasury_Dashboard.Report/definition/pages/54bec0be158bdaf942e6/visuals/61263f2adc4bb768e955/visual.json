@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "61263f2adc4bb768e955",
+  "position": {
+    "x": 1066,
+    "y": 14,
+    "z": 5000,
+    "height": 90,
+    "width": 202,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Forward Points CHF"
+                }
+              },
+              "queryRef": "_Measures.Forward Points CHF",
+              "nativeQueryRef": "Forward Points CHF",
+              "displayName": "Forward points paid"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

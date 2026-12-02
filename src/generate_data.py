@@ -14,8 +14,9 @@ Run:  python src/generate_data.py
 Out:  data/sentavo_treasury_dataset.xlsx  (+ one CSV per table)
 
 Tables: dimensions, daily positions, deals, fees, issues, spreads, the 13-week
-cash forecast, a monthly treasury P&L (actual, budget, Q1 and Q2 reforecasts)
-and a user-to-entity table for row-level security.
+cash forecast, a monthly treasury P&L (actual, budget, Q1 and Q2 reforecasts),
+a user-to-entity table for row-level security, and (src/hedging_and_facility.py)
+the FX hedging programme, the credit facility, guarantees and covenant tests.
 """
 
 from pathlib import Path
@@ -640,6 +641,13 @@ security_user_entity = pd.DataFrame(
 # ---------------------------------------------------------------------------
 # Write output
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# FX hedging programme, credit facility, guarantees and covenants
+# ---------------------------------------------------------------------------
+# Built last, on its own random stream, so every table above is unchanged.
+from hedging_and_facility import build as build_hedging_and_facility
+hedging_tables = build_hedging_and_facility(SEED, DAYS, START, END, AS_OF, fx, BENCH, position, dim_bank)
+
 dim_bank_out = dim_bank.drop(columns=["_spread_base"])
 dim_fund_out = dim_fund.drop(columns=["_spread_pct", "_target"])
 
@@ -662,6 +670,7 @@ tables = {
     "DimScenario": dim_scenario,
     "FactTreasuryPnL": treasury_pnl,
     "SecurityUserEntity": security_user_entity,
+    **hedging_tables,
 }
 
 about = pd.DataFrame({"About this dataset": [

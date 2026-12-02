@@ -1,0 +1,42 @@
+table DimBudgetRate
+	lineageTag: 967ee320-eb10-4110-af61-3f8383ae1a88
+
+	column Year
+		dataType: int64
+		lineageTag: 3e19aaa1-8123-47d0-bc88-d00a6d212d2e
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 8906a842-47e6-49b2-928b-21e03aea94bf
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column BudgetRate
+		dataType: double
+		formatString: 0.0000
+		lineageTag: bb540d3c-76f8-45a0-a054-e00a2f32857d
+		summarizeBy: none
+		sourceColumn: BudgetRate
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimBudgetRate = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="DimBudgetRate",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Year", Int64.Type}, {"Currency", type text}, {"BudgetRate", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,76 @@
+table DimHedgePolicy
+	lineageTag: 3768d5aa-d87f-46e5-920d-83a7b0d1b2e3
+
+	column HorizonBucket
+		dataType: string
+		lineageTag: 5719791f-4ee7-4c37-b554-2329154e6778
+		summarizeBy: none
+		sourceColumn: HorizonBucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column BucketSort
+		dataType: int64
+		lineageTag: f2994143-826e-4da6-ae5f-ab06e24af56f
+		summarizeBy: none
+		sourceColumn: BucketSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column FromMonth
+		dataType: int64
+		lineageTag: 565c24f7-a171-491f-b700-7eab1c188809
+		summarizeBy: none
+		sourceColumn: FromMonth
+
+		annotation SummarizationSetBy = Automatic
+
+	column ToMonth
+		dataType: int64
+		lineageTag: 5d362a9f-b474-4a41-8d7e-eb1942e49ef1
+		summarizeBy: none
+		sourceColumn: ToMonth
+
+		annotation SummarizationSetBy = Automatic
+
+	column MinRatio
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e026efc2-2a89-4328-820f-28b741baaca7
+		summarizeBy: none
+		sourceColumn: MinRatio
+
+		annotation SummarizationSetBy = Automatic
+
+	column TargetRatio
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: d0a66458-c141-4a2c-a918-c31a397f50a6
+		summarizeBy: none
+		sourceColumn: TargetRatio
+
+		annotation SummarizationSetBy = Automatic
+
+	column MaxRatio
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: cea0fdf3-5ea2-4039-a799-f32b22453cb7
+		summarizeBy: none
+		sourceColumn: MaxRatio
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimHedgePolicy = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="DimHedgePolicy",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"HorizonBucket", type text}, {"BucketSort", Int64.Type}, {"FromMonth", Int64.Type}, {"ToMonth", Int64.Type}, {"MinRatio", type number}, {"TargetRatio", type number}, {"MaxRatio", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

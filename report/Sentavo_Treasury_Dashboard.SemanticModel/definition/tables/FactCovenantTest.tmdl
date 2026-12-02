@@ -1,0 +1,156 @@
+table FactCovenantTest
+	lineageTag: 16bea025-e405-4f53-a000-f115ededa91a
+
+	column QuarterEnd
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 936b0379-a718-434e-9689-3d450f75ec66
+		summarizeBy: none
+		sourceColumn: QuarterEnd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TestDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 77e146a5-424f-476f-8797-5c1fc848b748
+		summarizeBy: none
+		sourceColumn: TestDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column LTM_EBITDA_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 213abddd-9c00-41cc-9c3f-831904de9426
+		summarizeBy: sum
+		sourceColumn: LTM_EBITDA_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column GrossDebt_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: a87be916-669a-41ad-b9ba-da194bd96c85
+		summarizeBy: sum
+		sourceColumn: GrossDebt_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cash_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: dcbcf6b8-465c-40f7-a069-f881da9b59e2
+		summarizeBy: sum
+		sourceColumn: Cash_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column NetDebt_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 7ad30eab-f034-4254-ba76-530d75e6c800
+		summarizeBy: sum
+		sourceColumn: NetDebt_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Equity_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: cd78fdbd-a7ec-42a6-b957-98ac4c8d4128
+		summarizeBy: sum
+		sourceColumn: Equity_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column TotalAssets_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: f5e2980b-658f-471c-a9e6-a9e11eec41ca
+		summarizeBy: sum
+		sourceColumn: TotalAssets_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column NetIncome_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 143dfce6-846f-4e0e-81cb-3978baa7581f
+		summarizeBy: sum
+		sourceColumn: NetIncome_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dividend_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: d26e6688-6659-4a43-abfa-29a9886a45f2
+		summarizeBy: sum
+		sourceColumn: Dividend_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Translation_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 1fdca2ad-141f-4ff9-ad57-af2b47d18658
+		summarizeBy: sum
+		sourceColumn: Translation_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Leverage
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 829eecd0-8cfc-4edc-bba7-7bbadc9d273d
+		summarizeBy: none
+		sourceColumn: Leverage
+
+		annotation SummarizationSetBy = Automatic
+
+	column EquityRatio
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 818da71f-2e29-4603-a714-a32a5fa9d758
+		summarizeBy: none
+		sourceColumn: EquityRatio
+
+		annotation SummarizationSetBy = Automatic
+
+	column MaxLeverage
+		dataType: double
+		formatString: 0.0000
+		lineageTag: d2a65f55-01e0-47c1-a38c-77e565c92aa2
+		summarizeBy: none
+		sourceColumn: MaxLeverage
+
+		annotation SummarizationSetBy = Automatic
+
+	column MinEquityRatio
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 5b951205-ce41-4be5-9a32-a94623fe377c
+		summarizeBy: none
+		sourceColumn: MinEquityRatio
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactCovenantTest = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactCovenantTest",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"QuarterEnd", type date}, {"TestDate", type date}, {"LTM_EBITDA_CHF", type number}, {"GrossDebt_CHF", type number}, {"Cash_CHF", type number}, {"NetDebt_CHF", type number}, {"Equity_CHF", type number}, {"TotalAssets_CHF", type number}, {"NetIncome_CHF", type number}, {"Dividend_CHF", type number}, {"Translation_CHF", type number}, {"Leverage", type number}, {"EquityRatio", type number}, {"MaxLeverage", type number}, {"MinEquityRatio", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

@@ -103,6 +103,54 @@ def compute(con):
     r["fx_eurusd_spread_bps"] = one("SELECT Spread_bps FROM v_fx_by_pair WHERE CurrencyPair = 'EUR/USD'")[0]
     r["fx_b06_spread_bps"] = one("SELECT Spread_bps FROM v_fx_by_bank WHERE BankKey = 'B06'")[0]
     r["fx_b01_spread_bps"] = one("SELECT Spread_bps FROM v_fx_by_bank WHERE BankKey = 'B01'")[0]
+    r.update(hedging_and_facility(con))
+    return r
+
+
+def hedging_and_facility(con):
+    """FX hedging programme and credit facility figures, from SQL only."""
+    one = lambda q: con.execute(q).fetchone()
+    r = {}
+    for bucket, key in (("1–3 months", "1_3m"), ("4–6 months", "4_6m"), ("7–12 months", "7_12m")):
+        r[f"hedge_ratio_{key}"] = one(f"""
+            SELECT HedgeRatio FROM v_hedge_cover_group
+            WHERE SnapshotDate = (SELECT MAX(SnapshotDate) FROM v_hedge_cover_group) AND HorizonBucket = '{bucket}'""")[0]
+    r["hedge_deals"], r["hedge_closeouts"] = one(
+        "SELECT COUNT(*), COUNT(*) FILTER (WHERE DealType = 'Close-out') FROM FactFXHedges")
+    r["hedge_policy_breaches"] = one("SELECT COUNT(*) FROM v_hedge_policy_breaches")[0]
+    low, low_date = one("""
+        SELECT MIN(HedgeRatio), ARG_MIN(SnapshotDate, HedgeRatio) FROM v_hedge_cover_bucket
+        WHERE Currency = 'USD' AND HorizonBucket = '1–3 months'""")
+    r["usd_cover_low_1_3m"], r["usd_cover_low_date"] = low, low_date.isoformat()
+    r["eur_cover_peak_1_3m"] = one("""
+        SELECT MAX(HedgeRatio) FROM v_hedge_cover_bucket WHERE Currency = 'EUR' AND HorizonBucket = '1–3 months'""")[0]
+    # catch-up hedges on 29 May 2026 for the exposure months that should have been topped up on 31 March
+    r["usd_catchup_notional"], r["usd_catchup_cost_chf"] = one("""
+        SELECT SUM(h.Notional_LC), SUM(h.Notional_LC * (s.CHF_per_unit - h.SpotAtTrade))
+        FROM FactFXHedges h JOIN MarketFXRates s ON s.Date = DATE '2026-03-31' AND s.CurrencyCode = h.Currency
+        WHERE h.Currency = 'USD' AND h.TradeDate = DATE '2026-05-29'
+          AND h.ExposureMonth BETWEEN DATE '2026-04-01' AND DATE '2026-09-01'""")
+    r["hedge_carry_total_chf"], r["hedge_carry_usd_share"] = one("""
+        SELECT SUM(ForwardPoints_CHF), SUM(ForwardPoints_CHF) FILTER (WHERE Currency = 'USD') / SUM(ForwardPoints_CHF)
+        FROM v_hedge_carry""")
+    r["usd_2025_hedged_vs_budget_chf"], r["usd_2025_unhedged_vs_budget_chf"] = one("""
+        SELECT HedgedVsBudget_CHF, UnhedgedVsBudget_CHF FROM v_hedge_budget_rate_year WHERE Year = 2025 AND Currency = 'USD'""")
+    r["usd_2026_hedge_result_chf"], r["usd_2026_forward_points_chf"] = one("""
+        SELECT HedgeResult_CHF, ForwardPoints_CHF FROM v_hedge_budget_rate_year WHERE Year = 2026 AND Currency = 'USD'""")
+    r["sens_unhedged_chf"], r["sens_hedged_chf"] = one("""
+        SELECT SUM(Impact10pctUnhedged_CHF), SUM(Impact10pctHedged_CHF) FROM v_hedge_sensitivity
+        WHERE SnapshotDate = (SELECT MAX(SnapshotDate) FROM v_hedge_sensitivity)""")
+    r["hedge_mtm_chf"], r["hedge_mtm_b02_chf"] = one("""
+        SELECT SUM(MTM_CHF), SUM(MTM_CHF) FILTER (WHERE BankKey = 'B02') FROM v_hedge_mtm_bank
+        WHERE SnapshotDate = (SELECT MAX(SnapshotDate) FROM v_hedge_mtm_bank)""")
+    r["guarantee_usage_first"] = one("SELECT SublimitUsage FROM v_guarantee_usage ORDER BY TestDate LIMIT 1")[0]
+    r["guarantee_usage_asof"] = one("SELECT SublimitUsage FROM v_guarantee_usage ORDER BY TestDate DESC LIMIT 1")[0]
+    r["leverage_asof"], r["ebitda_drop_to_breach_asof"] = one(
+        "SELECT Leverage, EbitdaDropToBreach FROM v_covenant_headroom ORDER BY QuarterEnd DESC LIMIT 1")
+    r["leverage_max"] = one("SELECT MAX(Leverage) FROM v_covenant_headroom")[0]
+    eq, q = one("SELECT MIN(EquityRatio), ARG_MIN(QuarterEnd, EquityRatio) FROM v_covenant_headroom")
+    r["equity_ratio_min"], r["equity_ratio_min_quarter"] = eq, q.isoformat()
+    r["translation_total_chf"] = one("SELECT SUM(Translation_CHF) FROM v_covenant_headroom")[0]
     return r
 
 

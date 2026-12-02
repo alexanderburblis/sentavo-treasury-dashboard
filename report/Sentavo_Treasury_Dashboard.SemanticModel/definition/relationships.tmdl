@@ -154,3 +154,57 @@ relationship rel_Deposits_MaturityDate
 	fromColumn: FactTermDeposits.MaturityDate
 	toColumn: Date.Date
 
+relationship de3905c8-419f-41da-8bc4-aca7ad6ddc0f
+	fromColumn: FactHedgeCoverage.HorizonBucket
+	toColumn: DimHedgePolicy.HorizonBucket
+
+relationship 097c39da-93b5-4dc5-aa44-bdfb6c7abfd6
+	fromColumn: FactHedgeCoverage.Currency
+	toColumn: DimCurrency.CurrencyCode
+
+relationship 6ecf0aca-307c-4d44-b2c0-fe0e816d52a8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactHedgeCoverage.SnapshotDate
+	toColumn: Date.Date
+
+relationship 9df14a79-09b7-4564-9f24-b7d1d7f2b85b
+	fromColumn: FactFXHedges.BankKey
+	toColumn: DimBank.BankKey
+
+relationship a652f65b-f22b-45e8-b486-c6111e93a179
+	fromColumn: FactFXHedges.Currency
+	toColumn: DimCurrency.CurrencyCode
+
+relationship bb12f33d-1bb1-47ca-8ee3-725e3970c9de
+	fromColumn: FactHedgeValuation.BankKey
+	toColumn: DimBank.BankKey
+
+relationship 875c8d4e-8c9f-4be4-9356-f6ca1362f9c5
+	fromColumn: FactHedgeValuation.Currency
+	toColumn: DimCurrency.CurrencyCode
+
+relationship 222d8aa1-79f0-4673-bf12-e288f4c8d27c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactHedgeValuation.SnapshotDate
+	toColumn: Date.Date
+
+relationship 06457f83-e498-4d43-82c0-faa45ae23e31
+	fromColumn: FactFXExposureActual.Currency
+	toColumn: DimCurrency.CurrencyCode
+
+relationship 4bf693fd-9620-40d7-ba71-3352ea9074e3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactFXExposureActual.ExposureMonth
+	toColumn: Date.Date
+
+relationship f053660a-f54f-435d-adef-c7c83cf7c59e
+	fromColumn: FactGuarantees.BankKey
+	toColumn: DimBank.BankKey
+
+relationship 004ee048-cdd3-4275-9559-a80e7f48eea5
+	fromColumn: FactGuarantees.EntityKey
+	toColumn: DimEntity.EntityKey
+
+relationship 1658bba6-8018-4b87-8e74-c2ce2571f37d
+	fromColumn: FactGuarantees.FacilityKey
+	toColumn: DimFacility.FacilityKey

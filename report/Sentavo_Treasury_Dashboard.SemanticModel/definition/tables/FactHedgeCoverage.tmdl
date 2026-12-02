@@ -1,0 +1,143 @@
+table FactHedgeCoverage
+	lineageTag: b2f8a21f-73ca-43ef-819b-1d9a57bb66e1
+
+	column SnapshotDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: bc0b0fef-58af-48bb-b9d7-3683584b2c4c
+		summarizeBy: none
+		sourceColumn: SnapshotDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Currency
+		dataType: string
+		lineageTag: 2ce4c434-97b7-4672-83f5-c5bc8a08c031
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column ExposureMonth
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: feec9e84-c42e-4cfb-a287-be466b0a3e82
+		summarizeBy: none
+		sourceColumn: ExposureMonth
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column HorizonMonths
+		dataType: int64
+		lineageTag: fa8f8fd1-6052-4f26-8de1-7665ddd72d99
+		summarizeBy: none
+		sourceColumn: HorizonMonths
+
+		annotation SummarizationSetBy = Automatic
+
+	column HorizonBucket
+		dataType: string
+		lineageTag: fbc3e04b-26fd-42ed-b31a-7ec225a28983
+		summarizeBy: none
+		sourceColumn: HorizonBucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column Exposure_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: 0b75b562-780a-4245-88d1-7ea2ada6dfc5
+		summarizeBy: sum
+		sourceColumn: Exposure_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column Exposure_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 8e4af80a-2d05-474b-98ae-a1e2940e4ae7
+		summarizeBy: sum
+		sourceColumn: Exposure_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hedged_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: 34d6a17d-ff08-45b4-95b1-a7dcf7fd5cd6
+		summarizeBy: sum
+		sourceColumn: Hedged_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hedged_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 64c20cbb-194f-44f1-a9ff-7d8c7d60c626
+		summarizeBy: sum
+		sourceColumn: Hedged_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column MinRatio
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b713780d-86f5-4d33-ad4b-85033a52e512
+		summarizeBy: none
+		sourceColumn: MinRatio
+
+		annotation SummarizationSetBy = Automatic
+
+	column TargetRatio
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: c57eaa11-45f3-4658-9a86-5ca56d3a6d82
+		summarizeBy: none
+		sourceColumn: TargetRatio
+
+		annotation SummarizationSetBy = Automatic
+
+	column MaxRatio
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: a7542488-5266-44ca-a534-6d8c25f025b8
+		summarizeBy: none
+		sourceColumn: MaxRatio
+
+		annotation SummarizationSetBy = Automatic
+
+	column HedgeRatio
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: de742ad9-d975-44c6-b480-d22771fdf233
+		summarizeBy: none
+		sourceColumn: HedgeRatio
+
+		annotation SummarizationSetBy = Automatic
+
+	column PolicyStatus
+		dataType: string
+		lineageTag: eb9bf391-49c0-4155-b84c-8176e7b077b9
+		summarizeBy: none
+		sourceColumn: PolicyStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactHedgeCoverage = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactHedgeCoverage",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"SnapshotDate", type date}, {"Currency", type text}, {"ExposureMonth", type date}, {"HorizonMonths", Int64.Type}, {"HorizonBucket", type text}, {"Exposure_LC", type number}, {"Exposure_CHF", type number}, {"Hedged_LC", type number}, {"Hedged_CHF", type number}, {"MinRatio", type number}, {"TargetRatio", type number}, {"MaxRatio", type number}, {"HedgeRatio", type number}, {"PolicyStatus", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

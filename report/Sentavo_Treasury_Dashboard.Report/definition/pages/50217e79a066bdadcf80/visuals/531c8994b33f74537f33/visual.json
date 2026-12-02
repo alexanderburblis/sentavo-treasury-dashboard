@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "531c8994b33f74537f33",
+  "position": {
+    "x": 436,
+    "y": 14,
+    "z": 2000,
+    "height": 90,
+    "width": 202,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Guarantee Sublimit Usage %"
+                }
+              },
+              "queryRef": "_Measures.Guarantee Sublimit Usage %",
+              "nativeQueryRef": "Guarantee Sublimit Usage %",
+              "displayName": "Guarantee sublimit used"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

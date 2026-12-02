@@ -1,0 +1,104 @@
+table FactGuarantees
+	lineageTag: 4fb21a47-2fb2-4e93-b41a-a879ded343a2
+
+	column GuaranteeID
+		dataType: string
+		lineageTag: d88bfd9a-f753-4c27-ab8f-bccefd684aea
+		summarizeBy: none
+		sourceColumn: GuaranteeID
+
+		annotation SummarizationSetBy = Automatic
+
+	column FacilityKey
+		dataType: string
+		lineageTag: 32d8ac1e-1565-4806-904f-da0a0c82b9dc
+		summarizeBy: none
+		sourceColumn: FacilityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column EntityKey
+		dataType: string
+		lineageTag: 28adb521-a352-460d-96d5-b50010c75af5
+		summarizeBy: none
+		sourceColumn: EntityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column BankKey
+		dataType: string
+		lineageTag: 8fd46ab5-dce1-47d3-9997-efcc61171673
+		summarizeBy: none
+		sourceColumn: BankKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column GuaranteeType
+		dataType: string
+		lineageTag: 0f3bba5d-b488-460a-a81e-5c61331a3a5b
+		summarizeBy: none
+		sourceColumn: GuaranteeType
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: d4f1ab4e-c13e-4c3a-97d3-0d5e949f7d6c
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Amount_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: 49749b5d-7e0d-43b0-acaf-47500baf8f3d
+		summarizeBy: sum
+		sourceColumn: Amount_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column IssueDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 98365d66-b9de-488d-8744-ed50a808d56e
+		summarizeBy: none
+		sourceColumn: IssueDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ExpiryDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: e0c0e358-aca2-4066-81e8-d52b1a5e8801
+		summarizeBy: none
+		sourceColumn: ExpiryDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Status
+		dataType: string
+		lineageTag: 35bd39ef-61fd-4b3a-ad31-fb8ac171922a
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactGuarantees = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactGuarantees",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"GuaranteeID", type text}, {"FacilityKey", type text}, {"EntityKey", type text}, {"BankKey", type text}, {"GuaranteeType", type text}, {"Currency", type text}, {"Amount_LC", type number}, {"IssueDate", type date}, {"ExpiryDate", type date}, {"Status", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

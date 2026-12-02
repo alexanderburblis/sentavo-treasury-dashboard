@@ -1,0 +1,99 @@
+table DimFacility
+	lineageTag: 027fe625-74e7-4a55-93f2-1bb02842df16
+
+	column FacilityKey
+		dataType: string
+		lineageTag: ded28a4b-5c55-4897-80d6-34a083e7ad96
+		summarizeBy: none
+		sourceColumn: FacilityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column FacilityName
+		dataType: string
+		lineageTag: 0dd7b8d6-2dcc-48d6-a01c-6d32db6e469b
+		summarizeBy: none
+		sourceColumn: FacilityName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Commitment_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: f4d0451a-6746-464c-a10a-cc6698b74c2b
+		summarizeBy: sum
+		sourceColumn: Commitment_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column GuaranteeSublimit_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 8d1da54c-a67e-42ba-b5f1-c1648382cdd1
+		summarizeBy: sum
+		sourceColumn: GuaranteeSublimit_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column SigningDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 3cd6518d-2cd4-420f-9b9b-a5f6bdb0256b
+		summarizeBy: none
+		sourceColumn: SigningDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MaturityDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 0bf85d01-59d3-4bb5-89e6-370a5e329f2d
+		summarizeBy: none
+		sourceColumn: MaturityDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Agent
+		dataType: string
+		lineageTag: 18628ce4-8277-424f-8650-78fbcdacecca
+		summarizeBy: none
+		sourceColumn: Agent
+
+		annotation SummarizationSetBy = Automatic
+
+	column MaxLeverage
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 1962356e-1a7f-41e1-97ab-7bfa7bca41f2
+		summarizeBy: none
+		sourceColumn: MaxLeverage
+
+		annotation SummarizationSetBy = Automatic
+
+	column MinEquityRatio
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 32571825-bba7-4e4d-8ae0-b8cb61c3ac77
+		summarizeBy: none
+		sourceColumn: MinEquityRatio
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimFacility = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="DimFacility",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"FacilityKey", type text}, {"FacilityName", type text}, {"Commitment_CHF", type number}, {"GuaranteeSublimit_CHF", type number}, {"SigningDate", type date}, {"MaturityDate", type date}, {"Agent", type text}, {"MaxLeverage", type number}, {"MinEquityRatio", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

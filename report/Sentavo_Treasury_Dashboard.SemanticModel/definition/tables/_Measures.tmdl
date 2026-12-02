@@ -738,6 +738,191 @@ table _Measures
 		displayFolder: 2 Counterparty risk\Tooltip
 		lineageTag: a9e45660-20c3-4ed1-8555-6cc1f3998939
 
+	measure 'Hedge As Of' = MAX ( FactHedgeCoverage[SnapshotDate] )
+		formatString: dd.mm.yyyy
+		displayFolder: 10 FX hedging
+		lineageTag: effca916-99ec-406a-b47f-95c755c7d719
+
+	measure 'Hedge Exposure CHF' = VAR _s = MAX ( FactHedgeCoverage[SnapshotDate] ) RETURN CALCULATE ( SUMX ( FactHedgeCoverage, ABS ( FactHedgeCoverage[Exposure_CHF] ) ), FactHedgeCoverage[SnapshotDate] = _s )
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: fb81117e-1e6d-4131-8a92-515331c004cc
+
+	measure 'Hedged CHF' = VAR _s = MAX ( FactHedgeCoverage[SnapshotDate] ) RETURN CALCULATE ( SUMX ( FactHedgeCoverage, ABS ( FactHedgeCoverage[Hedged_CHF] ) ), FactHedgeCoverage[SnapshotDate] = _s )
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: 15a86465-b37c-4ed0-b2c8-32f5031d0b15
+
+	measure 'Hedge Ratio %' = DIVIDE ( [Hedged CHF], [Hedge Exposure CHF] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 10 FX hedging
+		lineageTag: e6583da7-98a2-48c4-a0f0-fe82c48bf0b5
+
+	measure 'Hedge Ratio 1-3m %' = CALCULATE ( [Hedge Ratio %], FactHedgeCoverage[HorizonBucket] = "1–3 months" )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 10 FX hedging
+		lineageTag: cb640b7c-bfe1-472e-b803-f4ff7afdebaf
+
+	measure 'Hedge Ratio 4-6m %' = CALCULATE ( [Hedge Ratio %], FactHedgeCoverage[HorizonBucket] = "4–6 months" )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 10 FX hedging
+		lineageTag: d76bd481-7f6e-4dca-91b0-df84145e77d2
+
+	measure 'Hedge Ratio 7-12m %' = CALCULATE ( [Hedge Ratio %], FactHedgeCoverage[HorizonBucket] = "7–12 months" )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 10 FX hedging
+		lineageTag: 1f2fd3ac-be7a-4932-8387-14f36438f5aa
+
+	measure 'Policy Min %' = MIN ( DimHedgePolicy[MinRatio] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 10 FX hedging
+		lineageTag: af845f8c-76ab-48fb-8c36-10090165e049
+
+	measure 'Policy Target %' = MIN ( DimHedgePolicy[TargetRatio] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 10 FX hedging
+		lineageTag: 094a4bd7-4de8-4dfd-bee5-5f56d91e2ad4
+
+	measure 'Policy Max %' = MAX ( DimHedgePolicy[MaxRatio] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 10 FX hedging
+		lineageTag: 943f2251-da63-4ac8-bff5-098d1f85eca7
+
+	measure 'Hedge Policy Breaches' = COUNTROWS ( FILTER ( SUMMARIZE ( FactHedgeCoverage, FactHedgeCoverage[SnapshotDate], FactHedgeCoverage[Currency], FactHedgeCoverage[HorizonBucket] ), VAR _r = CALCULATE ( DIVIDE ( SUMX ( FactHedgeCoverage, ABS ( FactHedgeCoverage[Hedged_CHF] ) ), SUMX ( FactHedgeCoverage, ABS ( FactHedgeCoverage[Exposure_CHF] ) ) ) ) RETURN _r < CALCULATE ( MIN ( FactHedgeCoverage[MinRatio] ) ) || _r > CALCULATE ( MAX ( FactHedgeCoverage[MaxRatio] ) ) ) ) + 0
+		formatString: 0
+		displayFolder: 10 FX hedging
+		lineageTag: 52ccc46c-71f6-46fe-b06b-e8ff7f7d4f27
+
+	measure 'Open Position CHF' = VAR _s = MAX ( FactHedgeCoverage[SnapshotDate] ) RETURN CALCULATE ( SUM ( FactHedgeCoverage[Exposure_CHF] ) - SUM ( FactHedgeCoverage[Hedged_CHF] ), FactHedgeCoverage[SnapshotDate] = _s )
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: e755960a-c396-4de7-81cb-a3ad4d41b3a9
+
+	measure 'FX Shock 10% Unhedged CHF' = VAR _s = MAX ( FactHedgeCoverage[SnapshotDate] ) RETURN 0.1 * CALCULATE ( SUM ( FactHedgeCoverage[Exposure_CHF] ), FactHedgeCoverage[SnapshotDate] = _s )
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: 3c85e02e-fcd9-47c9-ae54-a206b76bcacd
+
+	measure 'FX Shock 10% Hedged CHF' = 0.1 * [Open Position CHF]
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: 51e01d40-08a5-418d-be45-1d363f5f6bae
+
+	measure 'Forward Points CHF' = SUM ( FactFXHedges[ForwardPoints_CHF] )
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: 7add4317-194a-4fbe-a104-ced1948001d0
+
+	measure 'Hedge MTM CHF' = VAR _s = CALCULATE ( MAX ( FactHedgeValuation[SnapshotDate] ), ALL ( FactHedgeValuation ) ) RETURN CALCULATE ( SUM ( FactHedgeValuation[MTM_CHF] ), FactHedgeValuation[SnapshotDate] = _s )
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: 03c6eca8-6e13-4404-b22a-c9d26035919a
+
+	measure 'Achieved Value CHF' = SUMX ( FILTER ( FactFXExposureActual, YEAR ( FactFXExposureActual[ExposureMonth] ) IN ALL ( DimBudgetRate[Year] ) ), CALCULATE ( SUMX ( FactFXHedges, FactFXHedges[Notional_LC] * FactFXHedges[ContractRate] ), REMOVEFILTERS ( FactFXHedges ), FactFXHedges[Currency] = FactFXExposureActual[Currency], FactFXHedges[ExposureMonth] = FactFXExposureActual[ExposureMonth] ) + ( FactFXExposureActual[Actual_LC] - CALCULATE ( SUM ( FactFXHedges[Notional_LC] ), REMOVEFILTERS ( FactFXHedges ), FactFXHedges[Currency] = FactFXExposureActual[Currency], FactFXHedges[ExposureMonth] = FactFXExposureActual[ExposureMonth] ) ) * FactFXExposureActual[AvgSpot] )
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: 0743c8f3-0390-4dff-81d1-1409086e65cf
+
+	measure 'Budget Value CHF' = SUMX ( FILTER ( FactFXExposureActual, YEAR ( FactFXExposureActual[ExposureMonth] ) IN ALL ( DimBudgetRate[Year] ) ), FactFXExposureActual[Actual_LC] * LOOKUPVALUE ( DimBudgetRate[BudgetRate], DimBudgetRate[Year], YEAR ( FactFXExposureActual[ExposureMonth] ), DimBudgetRate[Currency], FactFXExposureActual[Currency] ) )
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: f1d0d0dd-817f-49f4-bc53-b07898c272cb
+
+	measure 'Unhedged Value CHF' = SUMX ( FILTER ( FactFXExposureActual, YEAR ( FactFXExposureActual[ExposureMonth] ) IN ALL ( DimBudgetRate[Year] ) ), FactFXExposureActual[Actual_LC] * FactFXExposureActual[AvgSpot] )
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: 9da16ae8-a2ae-4a30-90a4-db02b9dc96d5
+
+	measure 'Hedged vs Budget CHF' = [Achieved Value CHF] - [Budget Value CHF]
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: 1d68fbeb-3338-41b9-b866-7ec32072ee56
+
+	measure 'Unhedged vs Budget CHF' = [Unhedged Value CHF] - [Budget Value CHF]
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: 7fe5773a-75e6-49a2-a064-ab94512337eb
+
+	measure 'Hedge Result CHF' = [Achieved Value CHF] - [Unhedged Value CHF]
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: 1ed749e1-f761-464f-8857-37d316b938b7
+
+	measure 'Forward Points in Result CHF' = SUMX ( FILTER ( FactFXExposureActual, YEAR ( FactFXExposureActual[ExposureMonth] ) IN ALL ( DimBudgetRate[Year] ) ), CALCULATE ( SUM ( FactFXHedges[ForwardPoints_CHF] ), REMOVEFILTERS ( FactFXHedges ), FactFXHedges[Currency] = FactFXExposureActual[Currency], FactFXHedges[ExposureMonth] = FactFXExposureActual[ExposureMonth] ) )
+		formatString: #,0
+		displayFolder: 10 FX hedging
+		lineageTag: b7f202f7-8d4e-4235-afe0-b3414ee24774
+
+	measure 'Facility Commitment CHF' = MAX ( DimFacility[Commitment_CHF] )
+		formatString: #,0
+		displayFolder: 11 Facility & covenants
+		lineageTag: a0a9cf85-53e8-426f-8898-c05838d7b32d
+
+	measure 'Guarantee Sublimit CHF' = MAX ( DimFacility[GuaranteeSublimit_CHF] )
+		formatString: #,0
+		displayFolder: 11 Facility & covenants
+		lineageTag: fa4d6fd3-44d4-4dbe-ba49-244be6ad0aa8
+
+	measure 'Guarantees Outstanding CHF' = VAR _d = MAX ( FactCovenantTest[TestDate] ) RETURN SUMX ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d ), FactGuarantees[Amount_LC] * LOOKUPVALUE ( MarketFXRates[CHF_per_unit], MarketFXRates[Date], _d, MarketFXRates[CurrencyCode], FactGuarantees[Currency] ) )
+		formatString: #,0
+		displayFolder: 11 Facility & covenants
+		lineageTag: 132785ba-5bc2-4461-a71b-5148271382ac
+
+	measure 'Guarantees Outstanding Count' = VAR _d = MAX ( FactCovenantTest[TestDate] ) RETURN COUNTROWS ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d ) ) + 0
+		formatString: 0
+		displayFolder: 11 Facility & covenants
+		lineageTag: ce8ed511-095e-452f-9f4c-1c7cc6204f0e
+
+	measure 'Guarantee Sublimit Usage %' = DIVIDE ( [Guarantees Outstanding CHF], CALCULATE ( [Guarantee Sublimit CHF], ALL ( DimFacility ) ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 11 Facility & covenants
+		lineageTag: 1e3cbe58-3041-43e7-ba2e-dd83c7a1a8b3
+
+	measure 'Leverage' = VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[Leverage] ), FactCovenantTest[QuarterEnd] = _q )
+		formatString: 0.00"x"
+		displayFolder: 11 Facility & covenants
+		lineageTag: 0a776392-bee8-4475-92ea-91752a5aabc5
+
+	measure 'Leverage Limit' = MAX ( FactCovenantTest[MaxLeverage] )
+		formatString: 0.00"x"
+		displayFolder: 11 Facility & covenants
+		lineageTag: 756639d0-f2c9-4d78-8d0c-37c23003f5ca
+
+	measure 'Equity Ratio %' = VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[EquityRatio] ), FactCovenantTest[QuarterEnd] = _q )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 11 Facility & covenants
+		lineageTag: e4320f45-e3e2-47fb-b0c2-9ba146fe65e7
+
+	measure 'Equity Ratio Floor %' = MAX ( FactCovenantTest[MinEquityRatio] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 11 Facility & covenants
+		lineageTag: 688ca8a5-f5d7-43ef-aff9-292ca66ece26
+
+	measure 'Equity Ratio Headroom' = [Equity Ratio %] - [Equity Ratio Floor %]
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 11 Facility & covenants
+		lineageTag: d711137b-de84-458f-83c7-82a45c5fcc53
+
+	measure 'EBITDA Drop to Breach %' = VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( 1 - DIVIDE ( MAX ( FactCovenantTest[NetDebt_CHF] ), MAX ( FactCovenantTest[MaxLeverage] ) * MAX ( FactCovenantTest[LTM_EBITDA_CHF] ) ), FactCovenantTest[QuarterEnd] = _q )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 11 Facility & covenants
+		lineageTag: 192b71d2-a7d2-4204-917a-d8ae7d178bce
+
+	measure 'Net Income CHF' = SUM ( FactCovenantTest[NetIncome_CHF] )
+		formatString: #,0
+		displayFolder: 11 Facility & covenants
+		lineageTag: f41f57d0-fd8c-4b8b-bdb4-f5f4b488f004
+
+	measure 'Dividend Paid CHF' = - SUM ( FactCovenantTest[Dividend_CHF] )
+		formatString: #,0
+		displayFolder: 11 Facility & covenants
+		lineageTag: 7b274a44-aa79-41d1-b002-e3a61fc4bf0c
+
+	measure 'Translation CHF' = SUM ( FactCovenantTest[Translation_CHF] )
+		formatString: #,0
+		displayFolder: 11 Facility & covenants
+		lineageTag: 39aa2b5e-0599-426b-a6ed-c1fc9e9521d3
+
 	column Column1
 		dataType: string
 		lineageTag: 67a18a03-ae0c-44f8-b9be-a87e084aea8d

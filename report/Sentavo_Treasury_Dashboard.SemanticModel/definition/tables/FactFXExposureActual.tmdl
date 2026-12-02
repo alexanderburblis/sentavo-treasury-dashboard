@@ -1,0 +1,54 @@
+table FactFXExposureActual
+	lineageTag: 3ab27169-5fa6-4155-b426-ffed6b6d0b1b
+
+	column ExposureMonth
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: ff8020fd-4afc-484a-a975-3cd638cea1b4
+		summarizeBy: none
+		sourceColumn: ExposureMonth
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Currency
+		dataType: string
+		lineageTag: cb4266c0-a044-4631-9b56-3fe1861636b6
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actual_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: f212cc4e-1c99-4dae-b3ed-e46d2802572d
+		summarizeBy: sum
+		sourceColumn: Actual_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column AvgSpot
+		dataType: double
+		formatString: 0.0000
+		lineageTag: c98a892f-1936-4ecd-a93b-b28c40af1096
+		summarizeBy: none
+		sourceColumn: AvgSpot
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactFXExposureActual = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactFXExposureActual",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ExposureMonth", type date}, {"Currency", type text}, {"Actual_LC", type number}, {"AvgSpot", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

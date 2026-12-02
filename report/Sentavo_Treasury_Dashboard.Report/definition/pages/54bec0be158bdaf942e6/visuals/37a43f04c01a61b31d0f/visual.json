@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "37a43f04c01a61b31d0f",
+  "position": {
+    "x": 436,
+    "y": 14,
+    "z": 2000,
+    "height": 90,
+    "width": 202,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Hedge Ratio 7-12m %"
+                }
+              },
+              "queryRef": "_Measures.Hedge Ratio 7-12m %",
+              "nativeQueryRef": "Hedge Ratio 7-12m %",
+              "displayName": "Cover 7–12 months"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

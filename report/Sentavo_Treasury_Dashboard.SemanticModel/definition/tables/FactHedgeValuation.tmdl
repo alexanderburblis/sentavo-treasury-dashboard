@@ -1,0 +1,61 @@
+table FactHedgeValuation
+	lineageTag: 44d0e10a-5b95-4fb2-931b-ec4ed7b668ec
+
+	column SnapshotDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 8103bd1e-e643-4dc4-ab4c-f0f04016b49a
+		summarizeBy: none
+		sourceColumn: SnapshotDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column HedgeID
+		dataType: string
+		lineageTag: 5f35f265-99b2-4d90-bfec-30b28f232c0d
+		summarizeBy: none
+		sourceColumn: HedgeID
+
+		annotation SummarizationSetBy = Automatic
+
+	column BankKey
+		dataType: string
+		lineageTag: 19d1762a-1845-4118-ac7f-b1c504fb70b3
+		summarizeBy: none
+		sourceColumn: BankKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 4c5ed3fa-898d-4fdf-ab07-ad35dff5eeca
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column MTM_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: cde3c4ee-b8f5-4ecd-bf8d-94419354e36b
+		summarizeBy: sum
+		sourceColumn: MTM_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactHedgeValuation = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactHedgeValuation",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"SnapshotDate", type date}, {"HedgeID", type text}, {"BankKey", type text}, {"Currency", type text}, {"MTM_CHF", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

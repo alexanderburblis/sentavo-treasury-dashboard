@@ -135,6 +135,88 @@ def compute(data="data"):
     r["fx_eurusd_spread_bps"] = wavg(fx[fx["CurrencyPair"] == "EUR/USD"])
     r["fx_b06_spread_bps"] = wavg(fx[fx["BankKey"] == "B06"])
     r["fx_b01_spread_bps"] = wavg(fx[fx["BankKey"] == "B01"])
+    r.update(hedging_and_facility(data))
+    return r
+
+
+def hedging_and_facility(data):
+    """FX hedging programme and credit facility figures, recomputed with pandas."""
+    data = Path(data)
+    rd = lambda name, dates=(): pd.read_csv(data / f"{name}.csv", parse_dates=list(dates))
+    cov = rd("FactHedgeCoverage", ["SnapshotDate", "ExposureMonth"])
+    hedges = rd("FactFXHedges", ["TradeDate", "MaturityDate", "ExposureMonth"])
+    actual = rd("FactFXExposureActual", ["ExposureMonth"])
+    budget = rd("DimBudgetRate")
+    val = rd("FactHedgeValuation", ["SnapshotDate"])
+    fxr = rd("MarketFXRates", ["Date"])
+    guar = rd("FactGuarantees", ["IssueDate", "ExpiryDate"])
+    fac = rd("DimFacility").iloc[0]
+    covt = rd("FactCovenantTest", ["QuarterEnd", "TestDate"])
+    r = {}
+
+    cov["absExp"], cov["absHed"] = cov["Exposure_CHF"].abs(), cov["Hedged_CHF"].abs()
+    by_bucket = cov.groupby(["SnapshotDate", "Currency", "HorizonBucket"])[["absExp", "absHed"]].sum()
+    by_bucket["ratio"] = by_bucket["absHed"] / by_bucket["absExp"]
+    group = cov.groupby(["SnapshotDate", "HorizonBucket"])[["absExp", "absHed"]].sum()
+    last = cov["SnapshotDate"].max()
+    for bucket, key in (("1–3 months", "1_3m"), ("4–6 months", "4_6m"), ("7–12 months", "7_12m")):
+        g = group.loc[(last, bucket)]
+        r[f"hedge_ratio_{key}"] = g["absHed"] / g["absExp"]
+    pol = rd("DimHedgePolicy").set_index("HorizonBucket")
+    bb = by_bucket.reset_index().join(pol, on="HorizonBucket")
+    r["hedge_policy_breaches"] = int(((bb["ratio"] < bb["MinRatio"]) | (bb["ratio"] > bb["MaxRatio"])).sum())
+    usd = bb[(bb["Currency"] == "USD") & (bb["HorizonBucket"] == "1–3 months")].set_index("SnapshotDate")["ratio"]
+    r["usd_cover_low_1_3m"], r["usd_cover_low_date"] = usd.min(), usd.idxmin().date().isoformat()
+    r["eur_cover_peak_1_3m"] = bb[(bb["Currency"] == "EUR") & (bb["HorizonBucket"] == "1–3 months")]["ratio"].max()
+    r["hedge_deals"] = len(hedges)
+    r["hedge_closeouts"] = int((hedges["DealType"] == "Close-out").sum())
+
+    spot = fxr.set_index(["Date", "CurrencyCode"])["CHF_per_unit"]
+    catch = hedges[(hedges["Currency"] == "USD") & (hedges["TradeDate"] == "2026-05-29") &
+                   hedges["ExposureMonth"].between("2026-04-01", "2026-09-01")]
+    r["usd_catchup_notional"] = catch["Notional_LC"].sum()
+    r["usd_catchup_cost_chf"] = (catch["Notional_LC"] *
+                                 (spot[(pd.Timestamp("2026-03-31"), "USD")] - catch["SpotAtTrade"])).sum()
+    fp = hedges["ForwardPoints_CHF"]
+    r["hedge_carry_total_chf"] = fp.sum()
+    r["hedge_carry_usd_share"] = fp[hedges["Currency"] == "USD"].sum() / fp.sum()
+
+    hedges["HedgedValue"] = hedges["Notional_LC"] * hedges["ContractRate"]
+    hm = hedges.groupby(["Currency", "ExposureMonth"])[["Notional_LC", "HedgedValue", "ForwardPoints_CHF"]].sum()
+    a = actual.join(hm, on=["Currency", "ExposureMonth"]).fillna(0)
+    a["Year"] = a["ExposureMonth"].dt.year
+    a = a.merge(budget, on=["Year", "Currency"])
+    a["achieved"] = a["HedgedValue"] + (a["Actual_LC"] - a["Notional_LC"]) * a["AvgSpot"]
+    a["budget"] = a["Actual_LC"] * a["BudgetRate"]
+    a["unhedged"] = a["Actual_LC"] * a["AvgSpot"]
+    y = a.groupby(["Year", "Currency"])[["achieved", "budget", "unhedged", "ForwardPoints_CHF"]].sum()
+    r["usd_2025_hedged_vs_budget_chf"] = y.loc[(2025, "USD"), "achieved"] - y.loc[(2025, "USD"), "budget"]
+    r["usd_2025_unhedged_vs_budget_chf"] = y.loc[(2025, "USD"), "unhedged"] - y.loc[(2025, "USD"), "budget"]
+    r["usd_2026_hedge_result_chf"] = y.loc[(2026, "USD"), "achieved"] - y.loc[(2026, "USD"), "unhedged"]
+    r["usd_2026_forward_points_chf"] = y.loc[(2026, "USD"), "ForwardPoints_CHF"]
+
+    now = cov[cov["SnapshotDate"] == last]
+    r["sens_unhedged_chf"] = 0.10 * now["Exposure_CHF"].sum()
+    r["sens_hedged_chf"] = 0.10 * (now["Exposure_CHF"] - now["Hedged_CHF"]).sum()
+    v = val[val["SnapshotDate"] == val["SnapshotDate"].max()]
+    r["hedge_mtm_chf"] = v["MTM_CHF"].sum()
+    r["hedge_mtm_b02_chf"] = v.loc[v["BankKey"] == "B02", "MTM_CHF"].sum()
+
+    def usage(d):
+        live = guar[(guar["IssueDate"] <= d) & (guar["ExpiryDate"] > d)]
+        rate = [1.0 if c == "CHF" else spot[(d, c)] for c in live["Currency"]]
+        return (live["Amount_LC"] * rate).sum() / fac["GuaranteeSublimit_CHF"]
+    tests = covt.sort_values("QuarterEnd")
+    r["guarantee_usage_first"] = usage(tests["TestDate"].iloc[0])
+    r["guarantee_usage_asof"] = usage(tests["TestDate"].iloc[-1])
+    lastq = tests.iloc[-1]
+    r["leverage_asof"] = lastq["Leverage"]
+    r["ebitda_drop_to_breach_asof"] = 1 - lastq["NetDebt_CHF"] / (lastq["MaxLeverage"] * lastq["LTM_EBITDA_CHF"])
+    r["leverage_max"] = tests["Leverage"].max()
+    i = tests["EquityRatio"].idxmin()
+    r["equity_ratio_min"] = tests.loc[i, "EquityRatio"]
+    r["equity_ratio_min_quarter"] = tests.loc[i, "QuarterEnd"].date().isoformat()
+    r["translation_total_chf"] = tests["Translation_CHF"].sum()
     return r
 
 

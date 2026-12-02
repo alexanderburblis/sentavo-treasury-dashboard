@@ -1,0 +1,181 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "8467d7fb7e397d669321",
+  "position": {
+    "x": 16,
+    "y": 408,
+    "z": 9000,
+    "height": 296,
+    "width": 760,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactCovenantTest"
+                    }
+                  },
+                  "Property": "QuarterEnd"
+                }
+              },
+              "queryRef": "FactCovenantTest.QuarterEnd",
+              "nativeQueryRef": "QuarterEnd",
+              "displayName": "Quarter-end"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Net Income CHF"
+                }
+              },
+              "queryRef": "_Measures.Net Income CHF",
+              "nativeQueryRef": "Net Income CHF",
+              "displayName": "Net income"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Dividend Paid CHF"
+                }
+              },
+              "queryRef": "_Measures.Dividend Paid CHF",
+              "nativeQueryRef": "Dividend Paid CHF",
+              "displayName": "Dividend"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Translation CHF"
+                }
+              },
+              "queryRef": "_Measures.Translation CHF",
+              "nativeQueryRef": "Translation CHF",
+              "displayName": "FX translation"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Equity Ratio %"
+                }
+              },
+              "queryRef": "_Measures.Equity Ratio %",
+              "nativeQueryRef": "Equity Ratio %",
+              "displayName": "Equity ratio"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Equity Ratio Headroom"
+                }
+              },
+              "queryRef": "_Measures.Equity Ratio Headroom",
+              "nativeQueryRef": "Equity Ratio Headroom",
+              "displayName": "Headroom"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Leverage"
+                }
+              },
+              "queryRef": "_Measures.Leverage",
+              "nativeQueryRef": "Leverage",
+              "displayName": "Leverage"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "EBITDA Drop to Breach %"
+                }
+              },
+              "queryRef": "_Measures.EBITDA Drop to Breach %",
+              "nativeQueryRef": "EBITDA Drop to Breach %",
+              "displayName": "EBITDA fall to breach"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'What moved the equity ratio each quarter (CHF)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

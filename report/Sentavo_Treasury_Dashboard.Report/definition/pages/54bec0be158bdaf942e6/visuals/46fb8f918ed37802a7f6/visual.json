@@ -1,0 +1,151 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "46fb8f918ed37802a7f6",
+  "position": {
+    "x": 16,
+    "y": 408,
+    "z": 8000,
+    "height": 296,
+    "width": 760,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "Year"
+                }
+              },
+              "queryRef": "Date.Year",
+              "nativeQueryRef": "Year",
+              "displayName": "Year"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimCurrency"
+                    }
+                  },
+                  "Property": "CurrencyCode"
+                }
+              },
+              "queryRef": "DimCurrency.CurrencyCode",
+              "nativeQueryRef": "CurrencyCode",
+              "displayName": "Currency"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Hedged vs Budget CHF"
+                }
+              },
+              "queryRef": "_Measures.Hedged vs Budget CHF",
+              "nativeQueryRef": "Hedged vs Budget CHF",
+              "displayName": "Hedged vs budget rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Unhedged vs Budget CHF"
+                }
+              },
+              "queryRef": "_Measures.Unhedged vs Budget CHF",
+              "nativeQueryRef": "Unhedged vs Budget CHF",
+              "displayName": "Unhedged vs budget rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Hedge Result CHF"
+                }
+              },
+              "queryRef": "_Measures.Hedge Result CHF",
+              "nativeQueryRef": "Hedge Result CHF",
+              "displayName": "Hedge result"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Forward Points in Result CHF"
+                }
+              },
+              "queryRef": "_Measures.Forward Points in Result CHF",
+              "nativeQueryRef": "Forward Points in Result CHF",
+              "displayName": "of which forward points"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Realised exposure at the budget rate: hedged against unhedged (CHF)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

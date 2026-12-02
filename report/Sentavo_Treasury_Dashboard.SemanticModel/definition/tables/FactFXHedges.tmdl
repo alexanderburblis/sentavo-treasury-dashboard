@@ -1,0 +1,185 @@
+table FactFXHedges
+	lineageTag: 0690a1bb-7938-4f31-86bf-8bd7a4406f7f
+
+	column HedgeID
+		dataType: string
+		lineageTag: a547385c-3c75-4c7c-a39b-bf863bdfd5de
+		summarizeBy: none
+		sourceColumn: HedgeID
+
+		annotation SummarizationSetBy = Automatic
+
+	column TradeDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 70b5d453-e9b6-4dcd-b909-1da84e2cc130
+		summarizeBy: none
+		sourceColumn: TradeDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MaturityDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: d59f7182-1e05-42f6-9842-6aeaf4604b30
+		summarizeBy: none
+		sourceColumn: MaturityDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ExposureMonth
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: a6362cbc-a44e-4c95-be6e-bf41f2494919
+		summarizeBy: none
+		sourceColumn: ExposureMonth
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Currency
+		dataType: string
+		lineageTag: ae4e5776-a68a-408b-a18a-4a7ffe1bdb12
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrencyPair
+		dataType: string
+		lineageTag: 8af37627-19eb-4310-9849-fb32e0ce19bb
+		summarizeBy: none
+		sourceColumn: CurrencyPair
+
+		annotation SummarizationSetBy = Automatic
+
+	column DealType
+		dataType: string
+		lineageTag: 259dc9ad-0c41-4972-bed1-c8f5386106dd
+		summarizeBy: none
+		sourceColumn: DealType
+
+		annotation SummarizationSetBy = Automatic
+
+	column BankKey
+		dataType: string
+		lineageTag: d9448c43-d7b1-453f-901f-5f23a2f62745
+		summarizeBy: none
+		sourceColumn: BankKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column EntityKey
+		dataType: string
+		lineageTag: e0150b0f-b702-4140-9588-7552f08baf9a
+		summarizeBy: none
+		sourceColumn: EntityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Direction
+		dataType: string
+		lineageTag: e8b350f6-d4a7-4315-a986-94867ba75d67
+		summarizeBy: none
+		sourceColumn: Direction
+
+		annotation SummarizationSetBy = Automatic
+
+	column Notional_LC
+		dataType: double
+		formatString: #,0
+		lineageTag: 817ea430-5e0d-4fec-8174-25ba0e95a605
+		summarizeBy: sum
+		sourceColumn: Notional_LC
+
+		annotation SummarizationSetBy = Automatic
+
+	column SpotAtTrade
+		dataType: double
+		formatString: 0.0000
+		lineageTag: fa1c44ce-e64a-4182-8b22-a3368b606dc3
+		summarizeBy: none
+		sourceColumn: SpotAtTrade
+
+		annotation SummarizationSetBy = Automatic
+
+	column ContractRate
+		dataType: double
+		formatString: 0.0000
+		lineageTag: d8b1af4a-1faa-4199-a482-1c620c0c9054
+		summarizeBy: none
+		sourceColumn: ContractRate
+
+		annotation SummarizationSetBy = Automatic
+
+	column HedgeDesignation
+		dataType: string
+		lineageTag: 4af918fc-b200-4cc6-af82-b87ea79db232
+		summarizeBy: none
+		sourceColumn: HedgeDesignation
+
+		annotation SummarizationSetBy = Automatic
+
+	column ForwardPoints_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 9ee93a32-822d-4f53-87a9-67ee01f59569
+		summarizeBy: sum
+		sourceColumn: ForwardPoints_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Notional_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 5a091e12-00f3-4787-8b32-efe47c304722
+		summarizeBy: sum
+		sourceColumn: Notional_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column SpotAtMaturity
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 7fecea5f-79f7-41ec-a708-d562ba926b17
+		summarizeBy: none
+		sourceColumn: SpotAtMaturity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Realised_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: b658ea37-3402-47d4-ba12-a78c69b0a804
+		summarizeBy: sum
+		sourceColumn: Realised_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: acb0398d-7647-474e-80f7-805d03203d14
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactFXHedges = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactFXHedges",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"HedgeID", type text}, {"TradeDate", type date}, {"MaturityDate", type date}, {"ExposureMonth", type date}, {"Currency", type text}, {"CurrencyPair", type text}, {"DealType", type text}, {"BankKey", type text}, {"EntityKey", type text}, {"Direction", type text}, {"Notional_LC", type number}, {"SpotAtTrade", type number}, {"ContractRate", type number}, {"HedgeDesignation", type text}, {"ForwardPoints_CHF", type number}, {"Notional_CHF", type number}, {"SpotAtMaturity", type number}, {"Realised_CHF", type number}, {"Status", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
