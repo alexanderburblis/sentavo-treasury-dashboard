@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "0121a0bbba4ddf6f88c4",
+  "position": {
+    "x": 856,
+    "y": 14,
+    "z": 4000,
+    "height": 90,
+    "width": 202,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Interest Cover"
+                }
+              },
+              "queryRef": "_Measures.Interest Cover",
+              "nativeQueryRef": "Interest Cover",
+              "displayName": "Interest cover (min 4x)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

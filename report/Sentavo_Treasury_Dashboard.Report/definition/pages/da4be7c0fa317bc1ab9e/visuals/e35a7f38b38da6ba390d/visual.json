@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "e35a7f38b38da6ba390d",
+  "position": {
+    "x": 646,
+    "y": 14,
+    "z": 3000,
+    "height": 90,
+    "width": 202,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Net Leverage"
+                }
+              },
+              "queryRef": "_Measures.Net Leverage",
+              "nativeQueryRef": "Net Leverage",
+              "displayName": "Net leverage (max 2.5x)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -856,72 +856,117 @@ table _Measures
 	measure 'Facility Commitment CHF' = MAX ( DimFacility[Commitment_CHF] )
 		formatString: #,0
 		displayFolder: 11 Facility & covenants
-		lineageTag: a0a9cf85-53e8-426f-8898-c05838d7b32d
+		lineageTag: 4b8ad6a7-637f-4d30-bfbd-e8f22f730102
 
 	measure 'Guarantee Sublimit CHF' = MAX ( DimFacility[GuaranteeSublimit_CHF] )
 		formatString: #,0
 		displayFolder: 11 Facility & covenants
-		lineageTag: fa4d6fd3-44d4-4dbe-ba49-244be6ad0aa8
+		lineageTag: aed751f3-74a6-46bf-a82e-1e28dbcb298e
 
-	measure 'Guarantees Outstanding CHF' = VAR _d = MAX ( FactCovenantTest[TestDate] ) RETURN SUMX ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d ), FactGuarantees[Amount_LC] * LOOKUPVALUE ( MarketFXRates[CHF_per_unit], MarketFXRates[Date], _d, MarketFXRates[CurrencyCode], FactGuarantees[Currency] ) )
+	measure 'Facility Drawn CHF' = VAR _d = MAX ( FactFacilityUtilisation[Date] ) RETURN CALCULATE ( SUM ( FactFacilityUtilisation[Drawn_CHF] ), FactFacilityUtilisation[Date] = _d )
 		formatString: #,0
 		displayFolder: 11 Facility & covenants
-		lineageTag: 132785ba-5bc2-4461-a71b-5148271382ac
+		lineageTag: dc3a4d17-a7c4-416c-9150-98d31e479043
 
-	measure 'Guarantees Outstanding Count' = VAR _d = MAX ( FactCovenantTest[TestDate] ) RETURN COUNTROWS ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d ) ) + 0
-		formatString: 0
+	measure 'Facility Guarantees CHF' = VAR _d = MAX ( FactFacilityUtilisation[Date] ) RETURN CALCULATE ( SUM ( FactFacilityUtilisation[Guarantees_CHF] ), FactFacilityUtilisation[Date] = _d )
+		formatString: #,0
 		displayFolder: 11 Facility & covenants
-		lineageTag: ce8ed511-095e-452f-9f4c-1c7cc6204f0e
+		lineageTag: 7c457279-898a-4fc0-9f84-ed74d6fdfa41
 
-	measure 'Guarantee Sublimit Usage %' = DIVIDE ( [Guarantees Outstanding CHF], CALCULATE ( [Guarantee Sublimit CHF], ALL ( DimFacility ) ) )
+	measure 'Facility Available CHF' = VAR _d = MAX ( FactFacilityUtilisation[Date] ) RETURN CALCULATE ( SUM ( FactFacilityUtilisation[Available_CHF] ), FactFacilityUtilisation[Date] = _d )
+		formatString: #,0
+		displayFolder: 11 Facility & covenants
+		lineageTag: 429b860c-4859-4c4c-9c74-9e77bbeb9ca5
+
+	measure 'Facility Utilisation %' = VAR _d = MAX ( FactFacilityUtilisation[Date] ) RETURN CALCULATE ( MAX ( FactFacilityUtilisation[Utilisation] ), FactFacilityUtilisation[Date] = _d )
 		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: 11 Facility & covenants
-		lineageTag: 1e3cbe58-3041-43e7-ba2e-dd83c7a1a8b3
+		lineageTag: 45b317d7-f647-4a99-8318-b43394c6990f
 
-	measure 'Leverage' = VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[Leverage] ), FactCovenantTest[QuarterEnd] = _q )
+	measure 'Guarantee Sublimit Usage %' = VAR _d = MAX ( FactFacilityUtilisation[Date] ) RETURN CALCULATE ( MAX ( FactFacilityUtilisation[SublimitUsage] ), FactFacilityUtilisation[Date] = _d )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 11 Facility & covenants
+		lineageTag: febceb9e-33bb-4baf-9296-af489c36c855
+
+	measure 'Net Leverage' = VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[NetLeverage] ), FactCovenantTest[QuarterEnd] = _q )
 		formatString: 0.00"x"
 		displayFolder: 11 Facility & covenants
-		lineageTag: 0a776392-bee8-4475-92ea-91752a5aabc5
+		lineageTag: 410ee719-951b-4deb-bde2-34068fb8e131
 
-	measure 'Leverage Limit' = MAX ( FactCovenantTest[MaxLeverage] )
+	measure 'Net Leverage Limit' = MAX ( FactCovenantTest[MaxNetLeverage] )
 		formatString: 0.00"x"
 		displayFolder: 11 Facility & covenants
-		lineageTag: 756639d0-f2c9-4d78-8d0c-37c23003f5ca
+		lineageTag: d85d7b39-5439-49ff-bf5b-962b9f2350bb
+
+	measure 'Leverage Headroom %' = VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[LeverageHeadroom] ), FactCovenantTest[QuarterEnd] = _q )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 11 Facility & covenants
+		lineageTag: f43e5bef-679a-4a60-8ca3-6b2b37b90d23
+
+	measure 'Interest Cover' = VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[InterestCover] ), FactCovenantTest[QuarterEnd] = _q )
+		formatString: 0.0"x"
+		displayFolder: 11 Facility & covenants
+		lineageTag: b73010ff-766b-4eb4-ba8c-bd9e54f328bf
+
+	measure 'Interest Cover Minimum' = MAX ( FactCovenantTest[MinInterestCover] )
+		formatString: 0.0"x"
+		displayFolder: 11 Facility & covenants
+		lineageTag: 7c919a49-a207-448c-970f-a347e42d175f
 
 	measure 'Equity Ratio %' = VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[EquityRatio] ), FactCovenantTest[QuarterEnd] = _q )
 		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: 11 Facility & covenants
-		lineageTag: e4320f45-e3e2-47fb-b0c2-9ba146fe65e7
+		lineageTag: 258334d7-e0de-46ef-b294-0f02c1be10eb
 
 	measure 'Equity Ratio Floor %' = MAX ( FactCovenantTest[MinEquityRatio] )
 		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: 11 Facility & covenants
-		lineageTag: 688ca8a5-f5d7-43ef-aff9-292ca66ece26
+		lineageTag: fe01b7c3-fd8b-44ee-ac85-2ca3d0abb208
 
-	measure 'Equity Ratio Headroom' = [Equity Ratio %] - [Equity Ratio Floor %]
+	measure 'EBITDA Buffer %' = VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[EbitdaBuffer] ), FactCovenantTest[QuarterEnd] = _q )
 		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: 11 Facility & covenants
-		lineageTag: d711137b-de84-458f-83c7-82a45c5fcc53
-
-	measure 'EBITDA Drop to Breach %' = VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( 1 - DIVIDE ( MAX ( FactCovenantTest[NetDebt_CHF] ), MAX ( FactCovenantTest[MaxLeverage] ) * MAX ( FactCovenantTest[LTM_EBITDA_CHF] ) ), FactCovenantTest[QuarterEnd] = _q )
-		formatString: 0.0%;-0.0%;0.0%
-		displayFolder: 11 Facility & covenants
-		lineageTag: 192b71d2-a7d2-4204-917a-d8ae7d178bce
+		lineageTag: ca28bed0-4e92-4306-a5b9-f66006949a08
 
 	measure 'Net Income CHF' = SUM ( FactCovenantTest[NetIncome_CHF] )
 		formatString: #,0
 		displayFolder: 11 Facility & covenants
-		lineageTag: f41f57d0-fd8c-4b8b-bdb4-f5f4b488f004
+		lineageTag: 63602299-5085-4174-9050-fb56df0ac9a0
 
 	measure 'Dividend Paid CHF' = - SUM ( FactCovenantTest[Dividend_CHF] )
 		formatString: #,0
 		displayFolder: 11 Facility & covenants
-		lineageTag: 7b274a44-aa79-41d1-b002-e3a61fc4bf0c
+		lineageTag: 5af5861f-e1f4-4ea6-949a-e0fa37c4b2a5
 
 	measure 'Translation CHF' = SUM ( FactCovenantTest[Translation_CHF] )
 		formatString: #,0
 		displayFolder: 11 Facility & covenants
-		lineageTag: 39aa2b5e-0599-426b-a6ed-c1fc9e9521d3
+		lineageTag: 31cafd58-d486-4be0-8116-c372b1fbe1fb
+
+	measure 'Guarantees Outstanding CHF' = VAR _d = CALCULATE ( MAX ( FactCovenantTest[TestDate] ), ALL ( FactCovenantTest ) ) RETURN SUMX ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d ), FactGuarantees[Amount_LC] * LOOKUPVALUE ( MarketFXRates[CHF_per_unit], MarketFXRates[Date], _d, MarketFXRates[CurrencyCode], FactGuarantees[Currency] ) )
+		formatString: #,0
+		displayFolder: 11 Facility & covenants
+		lineageTag: ddb6be04-0880-49a2-afc0-fd8c00824847
+
+	measure 'Guarantees Outstanding Count' = VAR _d = CALCULATE ( MAX ( FactCovenantTest[TestDate] ), ALL ( FactCovenantTest ) ) RETURN COUNTROWS ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d ) ) + 0
+		formatString: 0
+		displayFolder: 11 Facility & covenants
+		lineageTag: ac74b19d-6523-44ea-a9ee-be39a4a0f47f
+
+	measure 'Guarantee Due Amount CHF' = VAR _d = CALCULATE ( MAX ( FactCovenantTest[TestDate] ), ALL ( FactCovenantTest ) ) RETURN SUMX ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d && FactGuarantees[ExpiryDate] <= _d + 90 ), FactGuarantees[Amount_LC] * LOOKUPVALUE ( MarketFXRates[CHF_per_unit], MarketFXRates[Date], _d, MarketFXRates[CurrencyCode], FactGuarantees[Currency] ) )
+		formatString: #,0
+		displayFolder: 11 Facility & covenants
+		lineageTag: 6f3ccfb9-4feb-4bd6-84a8-d17f9193e72c
+
+	measure 'Guarantee Days To Expiry' = VAR _d = CALCULATE ( MAX ( FactCovenantTest[TestDate] ), ALL ( FactCovenantTest ) ) VAR _e = MAX ( FactGuarantees[ExpiryDate] ) RETURN IF ( HASONEVALUE ( FactGuarantees[GuaranteeID] ) && _e > _d && _e <= _d + 90, INT ( _e - _d ) )
+		formatString: 0
+		displayFolder: 11 Facility & covenants
+		lineageTag: da49e338-cec4-4223-b127-71c999fafa45
+
+	measure 'Guarantees Without Renewal' = VAR _d = CALCULATE ( MAX ( FactCovenantTest[TestDate] ), ALL ( FactCovenantTest ) ) RETURN COUNTROWS ( FILTER ( FactGuarantees, FactGuarantees[ExpiryDate] > _d && FactGuarantees[ExpiryDate] <= _d + 90 && FactGuarantees[RenewalRequested] = "No" ) ) + 0
+		formatString: 0
+		displayFolder: 11 Facility & covenants
+		lineageTag: 596fa85a-7f21-4342-bbea-c668f941c2ab
 
 	column Column1
 		dataType: string

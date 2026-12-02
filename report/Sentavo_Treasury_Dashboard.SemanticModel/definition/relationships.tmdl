@@ -208,3 +208,19 @@ relationship 004ee048-cdd3-4275-9559-a80e7f48eea5
 relationship 1658bba6-8018-4b87-8e74-c2ce2571f37d
 	fromColumn: FactGuarantees.FacilityKey
 	toColumn: DimFacility.FacilityKey
+
+relationship cb08056a-7a54-4420-9cf9-f0c609cad3e7
+	fromColumn: DimFacilityLender.FacilityKey
+	toColumn: DimFacility.FacilityKey
+
+relationship dbc27ccb-f6ad-47cc-9cb9-c9de2bef3c64
+	fromColumn: DimFacilityLender.BankKey
+	toColumn: DimBank.BankKey
+
+relationship 5a08c04c-de22-4104-9088-a8b8551e4803
+	fromColumn: FactFacilityDrawings.FacilityKey
+	toColumn: DimFacility.FacilityKey
+
+relationship e87bace2-cbd3-4871-b187-f94645636a90
+	fromColumn: FactFacilityUtilisation.FacilityKey
+	toColumn: DimFacility.FacilityKey

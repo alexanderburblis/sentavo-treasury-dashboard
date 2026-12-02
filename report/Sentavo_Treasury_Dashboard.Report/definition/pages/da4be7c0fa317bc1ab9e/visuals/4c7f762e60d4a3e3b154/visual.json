@@ -1,0 +1,183 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "4c7f762e60d4a3e3b154",
+  "position": {
+    "x": 16,
+    "y": 408,
+    "z": 9000,
+    "height": 296,
+    "width": 780,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactCovenantTest"
+                    }
+                  },
+                  "Property": "QuarterEnd"
+                }
+              },
+              "queryRef": "FactCovenantTest.QuarterEnd",
+              "nativeQueryRef": "QuarterEnd",
+              "displayName": "Quarter-end"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Net Leverage"
+                }
+              },
+              "queryRef": "_Measures.Net Leverage",
+              "nativeQueryRef": "Net Leverage",
+              "displayName": "Net leverage"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Leverage Headroom %"
+                }
+              },
+              "queryRef": "_Measures.Leverage Headroom %",
+              "nativeQueryRef": "Leverage Headroom %",
+              "displayName": "Headroom"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "EBITDA Buffer %"
+                }
+              },
+              "queryRef": "_Measures.EBITDA Buffer %",
+              "nativeQueryRef": "EBITDA Buffer %",
+              "displayName": "EBITDA buffer"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Interest Cover"
+                }
+              },
+              "queryRef": "_Measures.Interest Cover",
+              "nativeQueryRef": "Interest Cover",
+              "displayName": "Interest cover"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Equity Ratio %"
+                }
+              },
+              "queryRef": "_Measures.Equity Ratio %",
+              "nativeQueryRef": "Equity Ratio %",
+              "displayName": "Equity ratio"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactCovenantTest"
+                    }
+                  },
+                  "Property": "Compliance"
+                }
+              },
+              "queryRef": "FactCovenantTest.Compliance",
+              "nativeQueryRef": "Compliance",
+              "displayName": "Status"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactCovenantTest"
+                  }
+                },
+                "Property": "QuarterEnd"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Quarterly covenant pack'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

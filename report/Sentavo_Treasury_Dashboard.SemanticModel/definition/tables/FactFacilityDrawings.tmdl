@@ -1,0 +1,98 @@
+table FactFacilityDrawings
+	lineageTag: e734e67d-6da5-4100-83ca-7b68c363165b
+
+	column DrawingID
+		dataType: string
+		lineageTag: 73905d48-5eb6-4364-a5e8-83182970068d
+		summarizeBy: none
+		sourceColumn: DrawingID
+
+		annotation SummarizationSetBy = Automatic
+
+	column FacilityKey
+		dataType: string
+		lineageTag: 64033c4f-57dc-4555-ad38-5568a0d7c479
+		summarizeBy: none
+		sourceColumn: FacilityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column DrawDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: de384505-2500-4b28-b104-a4ba16865588
+		summarizeBy: none
+		sourceColumn: DrawDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MaturityDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: e04776d2-19cc-4852-9789-33ebcb74cb8f
+		summarizeBy: none
+		sourceColumn: MaturityDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Amount_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: b6f519a6-227c-4c89-af60-0385d8b70ade
+		summarizeBy: sum
+		sourceColumn: Amount_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Purpose
+		dataType: string
+		lineageTag: f0eac527-d5ea-49dc-a7ba-b97615bfcf7b
+		summarizeBy: none
+		sourceColumn: Purpose
+
+		annotation SummarizationSetBy = Automatic
+
+	column BaseRate_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: a96b16e7-58f7-4626-af71-dbed1320a295
+		summarizeBy: none
+		sourceColumn: BaseRate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column AllInRate_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 02f5b833-ac80-457e-9b41-63611de5372a
+		summarizeBy: none
+		sourceColumn: AllInRate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 1556b6fa-9b1f-4710-944f-669ea29b0cbd
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactFacilityDrawings = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactFacilityDrawings",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"DrawingID", type text}, {"FacilityKey", type text}, {"DrawDate", type date}, {"MaturityDate", type date}, {"Amount_CHF", type number}, {"Purpose", type text}, {"BaseRate_pct", type number}, {"AllInRate_pct", type number}, {"Status", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

@@ -1,9 +1,9 @@
 table DimFacility
-	lineageTag: 027fe625-74e7-4a55-93f2-1bb02842df16
+	lineageTag: f1e4b55e-37e7-41ca-80e1-36232f79765f
 
 	column FacilityKey
 		dataType: string
-		lineageTag: ded28a4b-5c55-4897-80d6-34a083e7ad96
+		lineageTag: 632e9aaf-f30f-451b-b191-8f598e4e38b6
 		summarizeBy: none
 		sourceColumn: FacilityKey
 
@@ -11,7 +11,7 @@ table DimFacility
 
 	column FacilityName
 		dataType: string
-		lineageTag: 0dd7b8d6-2dcc-48d6-a01c-6d32db6e469b
+		lineageTag: 8da2381d-f5ec-41cd-b466-b4266c4bce1c
 		summarizeBy: none
 		sourceColumn: FacilityName
 
@@ -20,7 +20,7 @@ table DimFacility
 	column Commitment_CHF
 		dataType: double
 		formatString: #,0
-		lineageTag: f4d0451a-6746-464c-a10a-cc6698b74c2b
+		lineageTag: f22f10c2-f7ed-4cec-b033-f4f0f1be71ec
 		summarizeBy: sum
 		sourceColumn: Commitment_CHF
 
@@ -29,7 +29,7 @@ table DimFacility
 	column GuaranteeSublimit_CHF
 		dataType: double
 		formatString: #,0
-		lineageTag: 8d1da54c-a67e-42ba-b5f1-c1648382cdd1
+		lineageTag: 0bd0851c-23db-442e-b4f0-099a190c9854
 		summarizeBy: sum
 		sourceColumn: GuaranteeSublimit_CHF
 
@@ -38,7 +38,7 @@ table DimFacility
 	column SigningDate
 		dataType: dateTime
 		formatString: dd.mm.yyyy
-		lineageTag: 3cd6518d-2cd4-420f-9b9b-a5f6bdb0256b
+		lineageTag: b8072673-dc75-4432-9c37-2e9f128312e5
 		summarizeBy: none
 		sourceColumn: SigningDate
 
@@ -49,7 +49,7 @@ table DimFacility
 	column MaturityDate
 		dataType: dateTime
 		formatString: dd.mm.yyyy
-		lineageTag: 0bf85d01-59d3-4bb5-89e6-370a5e329f2d
+		lineageTag: 34d7e8f7-60c8-4623-af65-53d2b1afa321
 		summarizeBy: none
 		sourceColumn: MaturityDate
 
@@ -59,25 +59,52 @@ table DimFacility
 
 	column Agent
 		dataType: string
-		lineageTag: 18628ce4-8277-424f-8650-78fbcdacecca
+		lineageTag: f5d9dd08-b80c-4df5-9965-aaf23e9b14ca
 		summarizeBy: none
 		sourceColumn: Agent
 
 		annotation SummarizationSetBy = Automatic
 
-	column MaxLeverage
+	column Margin_pct
 		dataType: double
-		formatString: 0.0000
-		lineageTag: 1962356e-1a7f-41e1-97ab-7bfa7bca41f2
+		formatString: 0.00
+		lineageTag: 2b9011ba-d947-4578-90c9-82faed27be06
 		summarizeBy: none
-		sourceColumn: MaxLeverage
+		sourceColumn: Margin_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column CommitmentFee_pct_of_margin
+		dataType: double
+		formatString: 0.00
+		lineageTag: 3be4a23d-b642-4060-af0a-d0f024efcc30
+		summarizeBy: none
+		sourceColumn: CommitmentFee_pct_of_margin
+
+		annotation SummarizationSetBy = Automatic
+
+	column MaxNetLeverage
+		dataType: double
+		formatString: 0.00
+		lineageTag: 99794623-3940-4fbb-9bc6-9406196e0f2c
+		summarizeBy: none
+		sourceColumn: MaxNetLeverage
+
+		annotation SummarizationSetBy = Automatic
+
+	column MinInterestCover
+		dataType: double
+		formatString: 0.00
+		lineageTag: f0f5db84-3b98-4a1f-af54-4071eb499cb4
+		summarizeBy: none
+		sourceColumn: MinInterestCover
 
 		annotation SummarizationSetBy = Automatic
 
 	column MinEquityRatio
 		dataType: double
 		formatString: 0.0%;-0.0%;0.0%
-		lineageTag: 32571825-bba7-4e4d-8ae0-b8cb61c3ac77
+		lineageTag: dd894990-dea7-4ea0-8092-6ae559ac5088
 		summarizeBy: none
 		sourceColumn: MinEquityRatio
 
@@ -90,7 +117,7 @@ table DimFacility
 				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
 				    Sheet = Source{[Item="DimFacility",Kind="Sheet"]}[Data],
 				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"FacilityKey", type text}, {"FacilityName", type text}, {"Commitment_CHF", type number}, {"GuaranteeSublimit_CHF", type number}, {"SigningDate", type date}, {"MaturityDate", type date}, {"Agent", type text}, {"MaxLeverage", type number}, {"MinEquityRatio", type number}})
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"FacilityKey", type text}, {"FacilityName", type text}, {"Commitment_CHF", type number}, {"GuaranteeSublimit_CHF", type number}, {"SigningDate", type date}, {"MaturityDate", type date}, {"Agent", type text}, {"Margin_pct", type number}, {"CommitmentFee_pct_of_margin", type number}, {"MaxNetLeverage", type number}, {"MinInterestCover", type number}, {"MinEquityRatio", type number}})
 				in
 				    #"Changed Type"
 

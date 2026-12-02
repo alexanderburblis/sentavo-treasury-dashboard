@@ -1,0 +1,4 @@
+DrawingID,FacilityKey,DrawDate,MaturityDate,Amount_CHF,Purpose,BaseRate_pct,AllInRate_pct,Status
+DR-001,RCF-2023,2025-04-10,2025-06-27,60000000.0,Dividend bridge,0.2,1.1,Repaid
+DR-002,RCF-2023,2026-04-14,2026-07-14,260000000.0,Bolt-on acquisition,0.0,0.9,Repaid
+DR-003,RCF-2023,2026-07-14,2026-10-14,160000000.0,"Bolt-on acquisition (rolled, CHF 100m repaid)",0.0,0.9,Outstanding

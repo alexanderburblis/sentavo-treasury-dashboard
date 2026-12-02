@@ -812,24 +812,44 @@ DimEntity[EntityKey]
     MAX ( DimFacility[GuaranteeSublimit_CHF] )
 
 // 11 Facility & covenants
-[Guarantees Outstanding CHF] =
-    VAR _d = MAX ( FactCovenantTest[TestDate] ) RETURN SUMX ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d ), FactGuarantees[Amount_LC] * LOOKUPVALUE ( MarketFXRates[CHF_per_unit], MarketFXRates[Date], _d, MarketFXRates[CurrencyCode], FactGuarantees[Currency] ) )
+[Facility Drawn CHF] =
+    VAR _d = MAX ( FactFacilityUtilisation[Date] ) RETURN CALCULATE ( SUM ( FactFacilityUtilisation[Drawn_CHF] ), FactFacilityUtilisation[Date] = _d )
 
 // 11 Facility & covenants
-[Guarantees Outstanding Count] =
-    VAR _d = MAX ( FactCovenantTest[TestDate] ) RETURN COUNTROWS ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d ) ) + 0
+[Facility Guarantees CHF] =
+    VAR _d = MAX ( FactFacilityUtilisation[Date] ) RETURN CALCULATE ( SUM ( FactFacilityUtilisation[Guarantees_CHF] ), FactFacilityUtilisation[Date] = _d )
+
+// 11 Facility & covenants
+[Facility Available CHF] =
+    VAR _d = MAX ( FactFacilityUtilisation[Date] ) RETURN CALCULATE ( SUM ( FactFacilityUtilisation[Available_CHF] ), FactFacilityUtilisation[Date] = _d )
+
+// 11 Facility & covenants
+[Facility Utilisation %] =
+    VAR _d = MAX ( FactFacilityUtilisation[Date] ) RETURN CALCULATE ( MAX ( FactFacilityUtilisation[Utilisation] ), FactFacilityUtilisation[Date] = _d )
 
 // 11 Facility & covenants
 [Guarantee Sublimit Usage %] =
-    DIVIDE ( [Guarantees Outstanding CHF], CALCULATE ( [Guarantee Sublimit CHF], ALL ( DimFacility ) ) )
+    VAR _d = MAX ( FactFacilityUtilisation[Date] ) RETURN CALCULATE ( MAX ( FactFacilityUtilisation[SublimitUsage] ), FactFacilityUtilisation[Date] = _d )
 
 // 11 Facility & covenants
-[Leverage] =
-    VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[Leverage] ), FactCovenantTest[QuarterEnd] = _q )
+[Net Leverage] =
+    VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[NetLeverage] ), FactCovenantTest[QuarterEnd] = _q )
 
 // 11 Facility & covenants
-[Leverage Limit] =
-    MAX ( FactCovenantTest[MaxLeverage] )
+[Net Leverage Limit] =
+    MAX ( FactCovenantTest[MaxNetLeverage] )
+
+// 11 Facility & covenants
+[Leverage Headroom %] =
+    VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[LeverageHeadroom] ), FactCovenantTest[QuarterEnd] = _q )
+
+// 11 Facility & covenants
+[Interest Cover] =
+    VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[InterestCover] ), FactCovenantTest[QuarterEnd] = _q )
+
+// 11 Facility & covenants
+[Interest Cover Minimum] =
+    MAX ( FactCovenantTest[MinInterestCover] )
 
 // 11 Facility & covenants
 [Equity Ratio %] =
@@ -840,12 +860,8 @@ DimEntity[EntityKey]
     MAX ( FactCovenantTest[MinEquityRatio] )
 
 // 11 Facility & covenants
-[Equity Ratio Headroom] =
-    [Equity Ratio %] - [Equity Ratio Floor %]
-
-// 11 Facility & covenants
-[EBITDA Drop to Breach %] =
-    VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( 1 - DIVIDE ( MAX ( FactCovenantTest[NetDebt_CHF] ), MAX ( FactCovenantTest[MaxLeverage] ) * MAX ( FactCovenantTest[LTM_EBITDA_CHF] ) ), FactCovenantTest[QuarterEnd] = _q )
+[EBITDA Buffer %] =
+    VAR _q = MAX ( FactCovenantTest[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactCovenantTest[EbitdaBuffer] ), FactCovenantTest[QuarterEnd] = _q )
 
 // 11 Facility & covenants
 [Net Income CHF] =
@@ -858,3 +874,23 @@ DimEntity[EntityKey]
 // 11 Facility & covenants
 [Translation CHF] =
     SUM ( FactCovenantTest[Translation_CHF] )
+
+// 11 Facility & covenants
+[Guarantees Outstanding CHF] =
+    VAR _d = CALCULATE ( MAX ( FactCovenantTest[TestDate] ), ALL ( FactCovenantTest ) ) RETURN SUMX ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d ), FactGuarantees[Amount_LC] * LOOKUPVALUE ( MarketFXRates[CHF_per_unit], MarketFXRates[Date], _d, MarketFXRates[CurrencyCode], FactGuarantees[Currency] ) )
+
+// 11 Facility & covenants
+[Guarantees Outstanding Count] =
+    VAR _d = CALCULATE ( MAX ( FactCovenantTest[TestDate] ), ALL ( FactCovenantTest ) ) RETURN COUNTROWS ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d ) ) + 0
+
+// 11 Facility & covenants
+[Guarantee Due Amount CHF] =
+    VAR _d = CALCULATE ( MAX ( FactCovenantTest[TestDate] ), ALL ( FactCovenantTest ) ) RETURN SUMX ( FILTER ( FactGuarantees, FactGuarantees[IssueDate] <= _d && FactGuarantees[ExpiryDate] > _d && FactGuarantees[ExpiryDate] <= _d + 90 ), FactGuarantees[Amount_LC] * LOOKUPVALUE ( MarketFXRates[CHF_per_unit], MarketFXRates[Date], _d, MarketFXRates[CurrencyCode], FactGuarantees[Currency] ) )
+
+// 11 Facility & covenants
+[Guarantee Days To Expiry] =
+    VAR _d = CALCULATE ( MAX ( FactCovenantTest[TestDate] ), ALL ( FactCovenantTest ) ) VAR _e = MAX ( FactGuarantees[ExpiryDate] ) RETURN IF ( HASONEVALUE ( FactGuarantees[GuaranteeID] ) && _e > _d && _e <= _d + 90, INT ( _e - _d ) )
+
+// 11 Facility & covenants
+[Guarantees Without Renewal] =
+    VAR _d = CALCULATE ( MAX ( FactCovenantTest[TestDate] ), ALL ( FactCovenantTest ) ) RETURN COUNTROWS ( FILTER ( FactGuarantees, FactGuarantees[ExpiryDate] > _d && FactGuarantees[ExpiryDate] <= _d + 90 && FactGuarantees[RenewalRequested] = "No" ) ) + 0

@@ -1,0 +1,51 @@
+table DimFacilityLender
+	lineageTag: 4f130ca3-6996-46d8-a360-df83c3ac6761
+
+	column FacilityKey
+		dataType: string
+		lineageTag: d22a3918-0fc9-4c0b-88e5-dddba5d1a4aa
+		summarizeBy: none
+		sourceColumn: FacilityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column BankKey
+		dataType: string
+		lineageTag: 5f722517-f215-4e8e-9883-198ecc59f699
+		summarizeBy: none
+		sourceColumn: BankKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Share
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 2136019f-eafb-4527-af9f-bed4fc92b210
+		summarizeBy: none
+		sourceColumn: Share
+
+		annotation SummarizationSetBy = Automatic
+
+	column Commitment_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 5cfa3d72-6389-4d05-a22b-5b97dea7f2dc
+		summarizeBy: sum
+		sourceColumn: Commitment_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimFacilityLender = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="DimFacilityLender",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"FacilityKey", type text}, {"BankKey", type text}, {"Share", type number}, {"Commitment_CHF", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

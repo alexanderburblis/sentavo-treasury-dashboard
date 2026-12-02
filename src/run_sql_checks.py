@@ -103,12 +103,13 @@ def compute(con):
     r["fx_eurusd_spread_bps"] = one("SELECT Spread_bps FROM v_fx_by_pair WHERE CurrencyPair = 'EUR/USD'")[0]
     r["fx_b06_spread_bps"] = one("SELECT Spread_bps FROM v_fx_by_bank WHERE BankKey = 'B06'")[0]
     r["fx_b01_spread_bps"] = one("SELECT Spread_bps FROM v_fx_by_bank WHERE BankKey = 'B01'")[0]
-    r.update(hedging_and_facility(con))
+    r.update(hedging(con))
+    r.update(facility(con))
     return r
 
 
-def hedging_and_facility(con):
-    """FX hedging programme and credit facility figures, from SQL only."""
+def hedging(con):
+    """FX hedging programme figures, from SQL only."""
     one = lambda q: con.execute(q).fetchone()
     r = {}
     for bucket, key in (("1–3 months", "1_3m"), ("4–6 months", "4_6m"), ("7–12 months", "7_12m")):
@@ -143,16 +144,36 @@ def hedging_and_facility(con):
     r["hedge_mtm_chf"], r["hedge_mtm_b02_chf"] = one("""
         SELECT SUM(MTM_CHF), SUM(MTM_CHF) FILTER (WHERE BankKey = 'B02') FROM v_hedge_mtm_bank
         WHERE SnapshotDate = (SELECT MAX(SnapshotDate) FROM v_hedge_mtm_bank)""")
-    r["guarantee_usage_first"] = one("SELECT SublimitUsage FROM v_guarantee_usage ORDER BY TestDate LIMIT 1")[0]
-    r["guarantee_usage_asof"] = one("SELECT SublimitUsage FROM v_guarantee_usage ORDER BY TestDate DESC LIMIT 1")[0]
-    r["leverage_asof"], r["ebitda_drop_to_breach_asof"] = one(
-        "SELECT Leverage, EbitdaDropToBreach FROM v_covenant_headroom ORDER BY QuarterEnd DESC LIMIT 1")
-    r["leverage_max"] = one("SELECT MAX(Leverage) FROM v_covenant_headroom")[0]
-    eq, q = one("SELECT MIN(EquityRatio), ARG_MIN(QuarterEnd, EquityRatio) FROM v_covenant_headroom")
-    r["equity_ratio_min"], r["equity_ratio_min_quarter"] = eq, q.isoformat()
-    r["translation_total_chf"] = one("SELECT SUM(Translation_CHF) FROM v_covenant_headroom")[0]
     return r
 
+
+
+def facility(con):
+    """Credit facility, covenant pack and guarantee register figures, from SQL only."""
+    one = lambda q: con.execute(q).fetchone()
+    r = {}
+    r["facility_peak_utilisation"], peak = one(
+        "SELECT MAX(Utilisation), ARG_MAX(Date, Utilisation) FROM FactFacilityUtilisation")
+    r["facility_peak_date"] = peak.isoformat()
+    r["facility_min_available_chf"] = one("SELECT MIN(Available_CHF) FROM FactFacilityUtilisation")[0]
+    r["facility_drawn_asof_chf"], r["facility_available_asof_chf"], r["sublimit_usage_asof"] = one(
+        "SELECT Drawn_CHF, Available_CHF, SublimitUsage FROM v_facility_quarter ORDER BY QuarterEnd DESC LIMIT 1")
+    r["sublimit_usage_first"] = one("SELECT SublimitUsage FROM v_facility_quarter ORDER BY QuarterEnd LIMIT 1")[0]
+    lev, q, head = one("SELECT MAX(NetLeverage), ARG_MAX(QuarterEnd, NetLeverage), MIN(LeverageHeadroom) FROM v_covenant_pack")
+    r["leverage_peak"], r["leverage_peak_quarter"], r["leverage_headroom_min"] = lev, q.isoformat(), head
+    r["leverage_asof"], r["interest_cover_asof"], r["ebitda_buffer_asof"] = one(
+        "SELECT NetLeverage, InterestCover, EbitdaBuffer FROM v_covenant_pack ORDER BY QuarterEnd DESC LIMIT 1")
+    r["interest_cover_first"] = one("SELECT InterestCover FROM v_covenant_pack ORDER BY QuarterEnd LIMIT 1")[0]
+    r["equity_ratio_min"], q = one("SELECT MIN(EquityRatio), ARG_MIN(QuarterEnd, EquityRatio) FROM v_covenant_pack")
+    r["equity_ratio_min_quarter"] = q.isoformat()
+    r["covenant_breaches"] = one("SELECT COUNT(*) FROM v_covenant_pack WHERE Compliance <> 'Compliant'")[0]
+    r["translation_total_chf"] = one("SELECT SUM(Translation_CHF) FROM v_covenant_pack")[0]
+    r["guarantees_outstanding"], r["guarantees_outstanding_chf"] = one(
+        "SELECT COUNT(*), SUM(Amount_CHF) FROM v_guarantee_register")
+    r["guarantees_due_90d"] = one("SELECT COUNT(*) FROM v_guarantee_register WHERE DaysToExpiry <= 90")[0]
+    r["guarantees_no_renewal"], r["guarantees_no_renewal_chf"] = one(
+        "SELECT COUNT(*), SUM(Amount_CHF) FROM v_guarantee_actions")
+    return r
 
 def main():
     con = connect()
