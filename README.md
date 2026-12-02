@@ -18,7 +18,7 @@ I can't share real treasury data, so the company is fictional and everything is 
 | Credit facility and covenants | CHF 400m RCF use, quarterly covenant pack, guarantee register and renewals | [Facility](#fx-hedging-and-the-credit-facility), [covenant pack](reports/covenant_pack_2026-09-30.md) |
 | Cash pool and statements | EUR and CHF pools, intercompany limits and interest, statements by 07:00 by bank | [Cash pool](#cash-pool-and-bank-statements) |
 | Bank access and controls | Mandates and eBanking against leavers, 12-control matrix tested from data, new-entity onboarding | [Controls](#bank-access-onboarding-and-controls) |
-| BigQuery and Data Studio | The facility tables in BigQuery with a Data Studio page | [BigQuery](#facility-data-in-bigquery-and-data-studio-formerly-looker-studio) |
+| BigQuery and Looker Studio | The facility tables in BigQuery with a Looker Studio page | [BigQuery](#facility-data-in-bigquery-and-looker-studio) |
 | Checks | Every figure in DAX, SQL and pandas, 277 tests | [How the figures are checked](#how-the-figures-are-checked) |
 
 ## Report pages
@@ -211,11 +211,11 @@ The treasury P&L is built from the other tables, so actuals tie back to them: in
 - **Cash pool and statements** ([`src/cash_pool.py`](src/cash_pool.py), its own random stream). Zero-balancing EUR and CHF pools with their own accounts. They show how the pool works and do not feed the liquidity table. Each participant's intercompany position follows a planned path with mean-reverting noise and a month-end dip, and Sentavo France turns into a borrower from January 2026. Intercompany interest is the benchmark plus 0.10% for lenders and plus 0.60% for borrowers. Statements are due by 07:00 the next business day, and Regional Bank PL sends none for 22 to 25 September 2026.
 - **Bank access and controls** ([`src/controls.py`](src/controls.py), its own random stream). Thirteen people with mandates and eBanking access. One leaver is removed on time and one keeps two mandates at Regional Bank CH. Two new entities are onboarded, with Mexico's KYC delayed. Twelve controls are tested each quarter. Eight of them take their result from the data, and the tests check that result against evidence recomputed independently in SQL.
 
-## Facility data in BigQuery and Data Studio (formerly Looker Studio)
+## Facility data in BigQuery and Looker Studio
 
-The six facility tables are also loaded into a BigQuery sandbox (dataset `facility`, EU location) from the CSV files in `data/`. Two views in [`sql/bigquery/facility_views.sql`](sql/bigquery/facility_views.sql) prepare a one-row snapshot and the list of guarantees due within 90 days. A Data Studio page ([open the report](https://datastudio.google.com/reporting/554f63dc-eee9-4670-a05a-85f388d11bac)) reads the tables and views directly: facility use against the CHF 400m commitment, net leverage by quarter against the 2.50x maximum, and the guarantees to renew.
+The six facility tables are also loaded into a BigQuery sandbox (dataset `facility`, EU location) from the CSV files in `data/`. Two views in [`sql/bigquery/facility_views.sql`](sql/bigquery/facility_views.sql) prepare a one-row snapshot and the list of guarantees due within 90 days. A Looker Studio page ([open the report](https://datastudio.google.com/reporting/554f63dc-eee9-4670-a05a-85f388d11bac)) reads the tables and views directly: facility use against the CHF 400m commitment, net leverage by quarter against the 2.50x maximum, and the guarantees to renew.
 
-![Facility page in Data Studio on BigQuery](report/screenshots/14_bigquery_data_studio_facility.png)
+![Facility page in Looker Studio on BigQuery](report/screenshots/14_bigquery_data_studio_facility.png)
 
 The check query at the end of the SQL file returns the same figures as the tests: peak use 83.6%, peak net leverage 2.12x, CHF 160.0m drawn and CHF 159.9m available on 30 September 2026, 11 guarantees due within 90 days and 2 without a renewal request. Tables in a BigQuery sandbox expire after 60 days, so the page needs a reload of the CSV files after that.
 
@@ -249,4 +249,4 @@ python src/module_charts.py           # charts for the facility, cash pool and c
 
 ## Tools
 
-Power BI Desktop (Power Query, DAX, TMDL, Power BI Project format, calculation groups, row-level security, drill-through, report-page tooltips, bookmarks, anomaly detection), SQL (DuckDB, BigQuery), Data Studio (formerly Looker Studio), Python, matplotlib (pandas, NumPy, pytest).
+Power BI Desktop (Power Query, DAX, TMDL, Power BI Project format, calculation groups, row-level security, drill-through, report-page tooltips, bookmarks, anomaly detection), SQL (DuckDB, BigQuery), Looker Studio, Python, matplotlib (pandas, NumPy, pytest).
