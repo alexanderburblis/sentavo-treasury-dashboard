@@ -249,4 +249,4 @@ python src/module_charts.py           # charts for the facility, cash pool and c
 
 ## Tools
 
-Power BI Desktop (Power Query, DAX, TMDL, Power BI Project format, calculation groups, row-level security, drill-through, report-page tooltips, bookmarks, anomaly detection), SQL (DuckDB, BigQuery), Looker Studio, Python, matplotlib (pandas, NumPy, pytest).
+Power BI Desktop (Power Query, DAX, TMDL, Power BI Project format, calculation groups, row-level security, drill-through, report-page tooltips, bookmarks, anomaly detection), SQL (DuckDB, BigQuery), Looker Studio, Python (pandas, NumPy, pytest, matplotlib).
