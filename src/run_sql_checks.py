@@ -107,6 +107,7 @@ def compute(con):
     r.update(facility(con))
     r.update(cash_pool(con))
     r.update(controls(con))
+    r.update(stress(con))
     return r
 
 
@@ -217,6 +218,40 @@ def controls(con):
         "SELECT Tested, WithExceptions, KeyWithExceptions FROM v_control_summary WHERE QuarterEnd = DATE '2026-09-30'")
     r["control_tests_with_exceptions"] = one("SELECT SUM(WithExceptions) FROM v_control_summary")[0]
     r["tc12_breach_days"] = one("SELECT SUM(Exceptions) FROM FactControlTest WHERE ControlID = 'TC-12'")[0]
+    return r
+
+
+def stress(con):
+    """Liquidity stress test and money market fund look-through figures, from SQL only."""
+    one = lambda q: con.execute(q).fetchone()
+    r = {}
+    r["stress_tests"], r["stress_reserve_used"], r["stress_exhausted"] = one("""
+        SELECT COUNT(*), COUNT(*) FILTER (WHERE l.LowPoint_CHF < t.MinReserve_CHF), COUNT(*) FILTER (WHERE l.LowPoint_CHF < 0)
+        FROM v_stress_low_rebuilt l JOIN FactStressTest t USING (QuarterEnd, ScenarioKey)""")
+    r["stress_lowest_chf"], q = one("SELECT MIN(LowPoint_CHF), ARG_MIN(QuarterEnd, LowPoint_CHF) FROM v_stress_low_rebuilt")
+    r["stress_lowest_quarter"] = q.isoformat()
+    def head(qe, sc):
+        return one(f"""SELECT l.LowPoint_CHF - t.MinReserve_CHF FROM v_stress_low_rebuilt l
+            JOIN FactStressTest t USING (QuarterEnd, ScenarioKey)
+            WHERE QuarterEnd = DATE '{qe}' AND ScenarioKey = '{sc}'""")[0]
+    r["stress_jun26_base_headroom_chf"] = head("2026-06-30", "S0")
+    r["stress_sep26_base_headroom_chf"] = head("2026-09-30", "S0")
+    r["stress_sep26_combined_headroom_chf"] = head("2026-09-30", "S4")
+    r["stress_mar26_bankfail_first_week"] = one("""SELECT FirstWeekBelowReserve FROM v_stress_low_rebuilt
+        WHERE QuarterEnd = DATE '2026-03-31' AND ScenarioKey = 'S2'""")[0]
+    r["stress_jun26_opening_chf"] = one("""SELECT Opening_CHF FROM v_stress_opening_rebuilt
+        WHERE QuarterEnd = DATE '2026-06-30' AND ScenarioKey = 'S0'""")[0]
+    r["stress_customer_first_breach"] = one("""SELECT MIN(QuarterEnd) FROM v_stress_low_rebuilt l
+        JOIN FactStressTest t USING (QuarterEnd, ScenarioKey) WHERE ScenarioKey = 'S1' AND l.LowPoint_CHF < t.MinReserve_CHF""")[0].isoformat()
+    r["stress_b01_largest_quarters"] = one("""
+        SELECT COUNT(*) FROM (SELECT QuarterEnd, ARG_MAX(BankKey, DirectRebuilt_CHF) AS Top
+                              FROM v_counterparty_rebuilt GROUP BY QuarterEnd) WHERE Top = 'B01'""")[0]
+    n, qe, bank, d_util, t_util, lt = one("""SELECT COUNT(*), MIN(QuarterEnd), MIN(BankKey), MIN(DirectUtilisation),
+        MIN(TotalUtilisation), MIN(LookThrough_CHF) FROM v_lookthrough_breaches""")
+    r.update(lookthrough_breaches=n, lookthrough_breach_quarter=qe.isoformat(), lookthrough_breach_bank=bank,
+             lookthrough_breach_direct_util=d_util, lookthrough_breach_total_util=t_util,
+             lookthrough_breach_chf=lt)
+    r["max_nonbank_issuer_chf"] = one("SELECT MAX(Exposure_CHF) FROM v_issuer_concentration")[0]
     return r
 
 def main():

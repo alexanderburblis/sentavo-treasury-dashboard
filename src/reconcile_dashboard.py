@@ -139,6 +139,7 @@ def compute(data="data"):
     r.update(facility(data))
     r.update(cash_pool(data))
     r.update(controls(data))
+    r.update(stress(data))
     return r
 
 
@@ -352,6 +353,112 @@ def controls(data):
     r["key_controls_exceptions_q3_2026"] = int((exc["ControlID"].map(ctl["KeyControl"]) == "Yes").sum())
     r["control_tests_with_exceptions"] = int((tst["Exceptions"] > 0).sum())
     r["tc12_breach_days"] = int(tst.loc[tst["ControlID"] == "TC-12", "Exceptions"].sum())
+    return r
+
+
+def stress(data):
+    """Liquidity stress test and look-through, recomputed with pandas from the source tables.
+
+    Uses only positions, term deposits, weekly actuals, the facility, the hedge book and the
+    fund holdings, plus the scenario parameters. It does not read the stress result tables.
+    """
+    data = Path(data)
+    rd = lambda name, dates=(): pd.read_csv(data / f"{name}.csv", parse_dates=list(dates))
+    pos = rd("FactLiquidityPosition", ["Date"])
+    td = rd("FactTermDeposits", ["StartDate", "MaturityDate"])
+    fxr = rd("MarketFXRates", ["Date"])
+    cf = rd("FactCashForecast", ["WeekStart"])
+    util = rd("FactFacilityUtilisation", ["Date"])
+    lenders = rd("DimFacilityLender")
+    sc = rd("DimStressScenario").set_index("ScenarioKey")
+    funds = rd("DimFund").set_index("FundKey")
+    hv = rd("FactHedgeValuation", ["SnapshotDate"])
+    lt = rd("FactMMFLookThrough", ["QuarterEnd"]).merge(rd("DimIssuer"), on="IssuerKey")
+    bank = rd("DimBank").set_index("BankKey")
+    pol = rd("DimLiquidityPolicy").iloc[0]
+    H = int(pol["HorizonWeeks"])
+
+    days = pos["Date"].drop_duplicates().sort_values()
+    wk = cf[cf["HorizonWeeks"] == 1].pivot_table(index="WeekStart", columns="FlowCategory",
+                                                   values="Actual_CHF", aggfunc="sum", fill_value=0)
+    rate_of = lambda c, d: fxr[(fxr["CurrencyCode"] == c) & (fxr["Date"] <= d)]["CHF_per_unit"].iloc[-1]
+    rows, cp = [], []
+    for q in pd.date_range("2024-12-31", days.max(), freq="QE"):
+        d = days[days <= q].iloc[-1]
+        p = pos[pos["Date"] == d].copy()
+        hist = wk[(wk.index <= d) & (wk.index > d - pd.Timedelta(weeks=H))].mean()
+        rec = hist["Customer receipts"]
+        op = hist["Supplier payments"] + hist["Payroll"] + hist["Taxes"]
+        reserve = -op * 52 / 12 * pol["MinReserveMonths"]
+        nxt = wk[(wk.index > d) & (wk.index <= d + pd.Timedelta(weeks=H))]["Dividends"]
+        div = pd.Series(0.0, index=range(1, H + 1))
+        for ws, v in nxt.items():
+            div[min(H, max(1, (ws - d).days // 7 + 1))] += v
+        direct = p[p["CounterpartyType"] == "Bank"].groupby("BankKey")["Balance_CHF"].sum()
+        failed = direct.idxmax()
+
+        # every source with the week it can be used
+        p["Week"] = p["Instrument"].map({"Current account": 0, "Notice account": 5, "Money market fund": 0})
+        vnav = p["FundKey"].map(funds["FundType"]).eq("Standard VNAV")
+        p.loc[vnav, "Week"] = 1
+        p = p[p["Instrument"] != "Term deposit"]
+        src = p[["BankKey", "FundKey", "Currency", "Week", "Balance_CHF"]].assign(Kind=p["Instrument"], VNAV=vnav)
+        live = td[(td["StartDate"] <= d) & (td["MaturityDate"] > d)].copy()
+        live["Balance_CHF"] = [x * rate_of(c, d) for x, c in zip(live["Principal_LC"], live["Currency"])]
+        live["Week"] = -(-(live["MaturityDate"] - d).dt.days // 7)
+        live = live[live["Week"] <= H].assign(FundKey=None, Kind="Term deposit", VNAV=False)
+        avail = util.loc[util["Date"] == d, "Available_CHF"].iloc[0]
+        fac = lenders.assign(Balance_CHF=avail * lenders["Share"], Currency="CHF", Week=0, FundKey=None,
+                             Kind="Facility", VNAV=False)
+        src = pd.concat([src, live[src.columns], fac[src.columns]], ignore_index=True)
+
+        for k, s in sc.iterrows():
+            v = src["Balance_CHF"].copy()
+            if s["BankFailure"] == "Yes":
+                v[(src["BankKey"] == failed) & src["FundKey"].isna()] = 0
+            v[src["Currency"] != "CHF"] /= 1 + s["CHFAppreciation"]
+            if s["VNAVGated"] == "Yes":
+                v[src["VNAV"]] = 0
+            v[(src["Kind"] == "Money market fund") & ~src["VNAV"]] *= 1 - s["LVNAVFee"]
+            v = v.round(0)
+            liq = v[src["Week"] == 0].sum()
+            path = [liq]
+            for w in range(1, H + 1):
+                liq += round(v[src["Week"] == w].sum(), 0) + round(rec * s["ReceiptsFactor"], 0) \
+                       + round(op + hist["Capex"] + div[w], 0)
+                path.append(liq)
+            path = pd.Series(path)
+            below = path[path < round(reserve, 0)]
+            rows.append({"q": q, "s": k, "low": path.min(), "head": path.min() - round(reserve, 0),
+                         "opening": path[0], "first_below": below.index.min() if len(below) else None})
+
+        # full counterparty exposure: accounts and deposits + positive MTM + fund look-through
+        mtm = hv[hv["SnapshotDate"] == q].groupby("BankKey")["MTM_CHF"].apply(lambda x: x.clip(lower=0).sum())
+        look = lt[(lt["QuarterEnd"] == q) & lt["LinkedBankKey"].notna()].groupby("LinkedBankKey")["Exposure_CHF"].sum()
+        for b, row in bank.iterrows():
+            dm = direct.get(b, 0) + mtm.get(b, 0)
+            cp.append({"q": q, "b": b, "direct": direct.get(b, 0), "without": dm, "lt": look.get(b, 0),
+                       "total": dm + look.get(b, 0), "limit": row["CounterpartyLimit_CHF"], "top": b == failed})
+    t, c = pd.DataFrame(rows), pd.DataFrame(cp)
+    g = lambda q, s, col: t[(t["q"] == q) & (t["s"] == s)][col].iloc[0]
+    r = {"stress_tests": len(t), "stress_reserve_used": int((t["head"] < 0).sum()),
+         "stress_exhausted": int((t["low"] < 0).sum()), "stress_lowest_chf": t["low"].min(),
+         "stress_lowest_quarter": t.loc[t["low"].idxmin(), "q"].date().isoformat(),
+         "stress_jun26_base_headroom_chf": g("2026-06-30", "S0", "head"),
+         "stress_sep26_base_headroom_chf": g("2026-09-30", "S0", "head"),
+         "stress_sep26_combined_headroom_chf": g("2026-09-30", "S4", "head"),
+         "stress_mar26_bankfail_first_week": g("2026-03-31", "S2", "first_below"),
+         "stress_jun26_opening_chf": g("2026-06-30", "S0", "opening"),
+         "stress_customer_first_breach": t[(t["s"] == "S1") & (t["head"] < 0)]["q"].min().date().isoformat(),
+         "stress_b01_largest_quarters": int(c[c["top"] & (c["b"] == "B01")].shape[0])}
+    br = c[(c["without"] <= c["limit"]) & (c["total"] > c["limit"])]
+    r.update(lookthrough_breaches=len(br), lookthrough_breach_quarter=br["q"].iloc[0].date().isoformat(),
+             lookthrough_breach_bank=br["b"].iloc[0],
+             lookthrough_breach_direct_util=round(br["direct"].iloc[0] / br["limit"].iloc[0], 4),
+             lookthrough_breach_total_util=round(br["total"].iloc[0] / br["limit"].iloc[0], 4),
+             lookthrough_breach_chf=br["lt"].iloc[0])
+    corp = lt[lt["IssuerType"] == "Corporate"].groupby(["QuarterEnd", "IssuerKey"])["Exposure_CHF"].sum()
+    r["max_nonbank_issuer_chf"] = corp.max()
     return r
 
 def main():

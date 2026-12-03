@@ -1,4 +1,4 @@
-"""Charts for the facility, cash pool and controls sections of the README.
+"""Charts for the facility, cash pool, controls and liquidity stress sections of the README.
 
 Drawn with matplotlib from the CSV files in data/, so anyone can regenerate them:
     python src/module_charts.py
@@ -155,8 +155,67 @@ def controls():
     plt.close(fig)
 
 
+def liquidity_stress():
+    t = read("FactStressTest", ["QuarterEnd"]).merge(read("DimStressScenario"), on="ScenarioKey")
+    path = read("FactStressPath", ["QuarterEnd"])
+    cp = read("FactCounterpartyExposure", ["QuarterEnd"]).merge(read("DimBank")[["BankKey", "BankLabel"]], on="BankKey")
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.4), gridspec_kw={"width_ratios": [1.25, 1.1, 1.1]})
+
+    ax = axes[0]
+    h = t.pivot_table(index="ScenarioSort", columns="QuarterEnd", values="Headroom_CHF") / 1e6
+    names = t.drop_duplicates("ScenarioSort").set_index("ScenarioSort")["ScenarioName"]
+    lim = max(abs(h.values.min()), abs(h.values.max()))
+    ax.imshow(h.values, cmap="RdYlGn", vmin=-lim, vmax=lim, aspect="auto")
+    for i in range(h.shape[0]):
+        for j in range(h.shape[1]):
+            ax.text(j, i, f"{h.values[i, j]:+.0f}", ha="center", va="center", fontsize=7.5)
+    ax.set_yticks(range(len(h)), names[h.index])
+    ax.set_xticks(range(h.shape[1]), [d.strftime("%b %y") for d in h.columns], rotation=45, fontsize=7.5)
+    ax.set_title("Low point minus reserve, CHF m (13 weeks)")
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+
+    ax = axes[1]
+    q = path.QuarterEnd.max()
+    last = path[path.QuarterEnd == q]
+    first = t[t.QuarterEnd == q].set_index("ScenarioKey")
+    cols = {"S0": NAVY, "S1": ORANGE, "S2": RED, "S3": BLUE, "S4": "#6C3483"}
+    for k, g in last.groupby("ScenarioKey"):
+        y = [first.loc[k, "OpeningLiquidity_CHF"]] + list(g.sort_values("Week").Liquidity_CHF)
+        ax.plot(range(0, len(y)), y, color=cols[k], lw=1.6, label=first.loc[k, "ScenarioName"])
+    ax.axhline(last.Reserve_CHF.iloc[0], color=GREY, ls="--", lw=1)
+    ax.text(13, last.Reserve_CHF.iloc[0], " reserve", va="center", fontsize=7.5, color=GREY)
+    millions(ax)
+    ax.set_xlabel("Week")
+    ax.legend(fontsize=7, frameon=False, ncol=3, loc="lower left")
+    ax.set_title(f"Liquidity path from {q:%d %b %Y}")
+
+    ax = axes[2]
+    qb = cp[cp.Status == "Over limit only after look-through"].QuarterEnd.min()
+    x = cp[cp.QuarterEnd == qb].sort_values("Limit_CHF", ascending=False)
+    lab = x.BankLabel.str.replace("Regional Bank ", "Reg. ")
+    ax.bar(lab, x.Direct_CHF / x.Limit_CHF, color=BLUE, label="Accounts and deposits")
+    ax.bar(lab, x.PositiveMTM_CHF / x.Limit_CHF, bottom=x.Direct_CHF / x.Limit_CHF, color=GREY, label="FX hedge MTM")
+    ax.bar(lab, x.LookThrough_CHF / x.Limit_CHF, bottom=(x.Direct_CHF + x.PositiveMTM_CHF) / x.Limit_CHF,
+           color=ORANGE, label="Fund look-through")
+    ax.axhline(1, color=RED, ls="--", lw=1)
+    for i, u in enumerate(x.TotalUtilisation):
+        ax.text(i, u + 0.02, f"{u:.0%}", ha="center", fontsize=7.5, color=RED if u > 1 else "black")
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1))
+    ax.tick_params(axis="x", rotation=45, labelsize=7.5)
+    ax.set_ylim(0, 1.25)
+    ax.legend(fontsize=7, frameon=False, loc="upper left", ncol=3, bbox_to_anchor=(0, 1.02))
+    ax.set_title(f"Bank limit use with look-through, {qb:%b %Y}")
+    fig.suptitle("Liquidity stress test: synthetic data, chart drawn by src/module_charts.py",
+                 x=0.01, ha="left", fontsize=8, color=GREY)
+    fig.tight_layout()
+    fig.savefig(OUT / "18_liquidity_stress_chart.png", dpi=130)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     facility()
     cash_pool()
     controls()
+    liquidity_stress()
     print("charts written to", OUT)
