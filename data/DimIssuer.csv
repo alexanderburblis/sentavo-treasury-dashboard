@@ -1,0 +1,13 @@
+IssuerKey,IssuerName,IssuerType,LinkedBankKey
+I-B01,Core Bank 1,Bank (counterparty),B01
+I-B02,Core Bank 2,Bank (counterparty),B02
+I-B03,Core Bank 3,Bank (counterparty),B03
+I-B04,Core Bank 4,Bank (counterparty),B04
+I-B05,Regional Bank CH,Bank (counterparty),B05
+I-OB1,Other Bank A,Bank (other),
+I-OB2,Other Bank B,Bank (other),
+I-OB3,Other Bank C,Bank (other),
+I-CP1,Corporate CP Issuer 1,Corporate,
+I-CP2,Corporate CP Issuer 2,Corporate,
+I-GOV,Government and supranational,Sovereign,
+I-REP,Reverse repo and overnight,Repo / overnight,

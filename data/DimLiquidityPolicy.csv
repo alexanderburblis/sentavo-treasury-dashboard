@@ -1,0 +1,2 @@
+PolicyKey,HorizonWeeks,MinReserveRule,MinReserveMonths,BankExposureBasis,NonBankIssuerLimit_CHF,LookThroughFrequency
+LIQ-2026,13,"Three months of operating outflows (suppliers, payroll, taxes) at the trailing run rate",3,Accounts + deposits + positive FX hedge MTM + money market fund look-through,10000000.0,Quarterly

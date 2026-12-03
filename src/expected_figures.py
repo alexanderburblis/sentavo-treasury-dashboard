@@ -127,6 +127,26 @@ EXPECTED = {
     "key_controls_exceptions_q3_2026": (2, 0, "{}"),
     "control_tests_with_exceptions": (11, 0, "{}"),
     "tc12_breach_days":             (42, 0, "{}"),
+    # Liquidity stress test and money market fund look-through
+    "stress_tests":                 (40, 0, "{}"),
+    "stress_reserve_used":          (14, 0, "{}"),
+    "stress_exhausted":             (0, 0, "{}"),
+    "stress_lowest_chf":            (265.3e6, 0.05e6, "{:,.0f}"),
+    "stress_lowest_quarter":        ("2026-03-31", None, "{}"),
+    "stress_jun26_base_headroom_chf": (-59.8e6, 0.05e6, "{:,.0f}"),
+    "stress_sep26_base_headroom_chf": (71.5e6, 0.05e6, "{:,.0f}"),
+    "stress_sep26_combined_headroom_chf": (-136.0e6, 0.05e6, "{:,.0f}"),
+    "stress_mar26_bankfail_first_week": (2, 0, "{}"),
+    "stress_jun26_opening_chf":     (401.9e6, 0.05e6, "{:,.0f}"),
+    "stress_customer_first_breach": ("2026-03-31", None, "{}"),
+    "stress_b01_largest_quarters":  (7, 0, "{}"),
+    "lookthrough_breaches":         (1, 0, "{}"),
+    "lookthrough_breach_quarter":   ("2025-03-31", None, "{}"),
+    "lookthrough_breach_bank":      ("B03", None, "{}"),
+    "lookthrough_breach_direct_util": (0.934, 0.0005, "{:.1%}"),
+    "lookthrough_breach_total_util":  (1.014, 0.0005, "{:.1%}"),
+    "lookthrough_breach_chf":       (7.03e6, 0.005e6, "{:,.0f}"),
+    "max_nonbank_issuer_chf":       (3.83e6, 0.005e6, "{:,.0f}"),
 }
 
 

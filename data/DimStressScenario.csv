@@ -1,0 +1,6 @@
+ScenarioKey,ScenarioName,ReceiptsFactor,BankFailure,CHFAppreciation,VNAVGated,LVNAVFee,Description,ScenarioSort
+S0,Base,1.0,No,0.0,No,0.0,"Next 13 weeks at the trailing run rate, scheduled dividend included.",0
+S1,Customer shock,0.7,No,0.0,No,0.0,Customer receipts fall 30% for 13 weeks: a large customer fails and others pay later.,1
+S2,Bank failure,1.0,Yes,0.0,No,0.0,The bank with the largest direct exposure fails: its accounts and deposits are frozen and its share of the undrawn facility is lost.,2
+S3,Market stress,1.0,No,0.1,Yes,0.01,"The CHF strengthens 10% against every other currency, the VNAV fund suspends redemptions and the low-volatility funds charge a 1% liquidity fee.",3
+S4,Combined,0.8,Yes,0.1,Yes,0.01,"Receipts fall 20%, the largest bank fails and markets are stressed at the same time.",4
