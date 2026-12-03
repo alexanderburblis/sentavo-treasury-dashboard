@@ -1,6 +1,6 @@
-# Treasury Control Tower: liquidity, bank limits, budget, FX hedging, covenants and forecast quality (Power BI)
+# Treasury Control Tower: liquidity, stress testing, bank limits, budget, FX hedging, covenants and forecast quality (Power BI)
 
-A ten-page Power BI report for a corporate Group Treasury, built on a synthetic dataset. It answers the questions a treasurer asks every week and every month: where is our cash, are we inside our bank limits, can we trust the 13-week forecast, how is the treasury result tracking against budget, what do our banks cost us, are we placing deposits at good rates, are we paying too much to trade FX, is the FX exposure hedged inside policy and what does hedging cost, how much of the credit facility is used, which guarantees need renewing, how much headroom is left on each covenant, is the cash pool inside its intercompany limits, did every bank statement arrive, and who can still sign on our accounts?
+An eleven-page Power BI report for a corporate Group Treasury, built on a synthetic dataset. It answers the questions a treasurer asks every week and every month: where is our cash, are we inside our bank limits, can we trust the 13-week forecast, how is the treasury result tracking against budget, what do our banks cost us, are we placing deposits at good rates, are we paying too much to trade FX, is the FX exposure hedged inside policy and what does hedging cost, how much of the credit facility is used, which guarantees need renewing, how much headroom is left on each covenant, would liquidity survive a bad quarter, how much do we really hold with each bank once the money market funds are looked through, is the cash pool inside its intercompany limits, did every bank statement arrive, and who can still sign on our accounts?
 
 I can't share real treasury data, so the company is fictional and everything is generated. The model, the measures and the checks are the same kind I'd use on real data.
 
@@ -18,8 +18,9 @@ I can't share real treasury data, so the company is fictional and everything is 
 | Credit facility and covenants | CHF 400m RCF use, quarterly covenant pack, guarantee register and renewals | [Facility](#fx-hedging-and-the-credit-facility), [covenant pack](reports/covenant_pack_2026-09-30.md) |
 | Cash pool and statements | EUR and CHF pools, intercompany limits and interest, statements by 07:00 by bank | [Cash pool](#cash-pool-and-bank-statements) |
 | Bank access and controls | Mandates and eBanking against leavers, 12-control matrix tested from data, new-entity onboarding | [Controls](#bank-access-onboarding-and-controls) |
-| BigQuery and Looker Studio | The facility tables in BigQuery with a Looker Studio page | [BigQuery](#facility-data-in-bigquery-and-looker-studio) |
-| Checks | Every figure in DAX, SQL and pandas, 277 tests | [How the figures are checked](#how-the-figures-are-checked) |
+| Liquidity stress test | Quarterly 13-week stress in five scenarios against a minimum cash reserve, money market fund look-through for counterparty limits | [Stress test](#liquidity-stress-test-and-fund-look-through) |
+| BigQuery and Looker Studio | The facility and stress tables in BigQuery, with two Looker Studio pages anyone can click through | [Looker Studio](#live-pages-in-looker-studio-bigquery) |
+| Checks | Every figure in DAX, SQL and pandas, 331 tests | [How the figures are checked](#how-the-figures-are-checked) |
 
 ## Report pages
 
@@ -34,11 +35,12 @@ I can't share real treasury data, so the company is fictional and everything is 
 | [7 Facility & Covenants](report/screenshots/15_facility_covenants_chart.png)* | Daily facility use (drawn loans and guarantees against the commitment), net leverage and interest cover by quarter against their limits, the quarterly covenant pack with headroom and status, and the guarantees that expire within 90 days | Snapshot measures on a daily utilisation table, point-in-time guarantee valuation with `LOOKUPVALUE` on the FX rate of the test date |
 | [8 Cash Pool & Statements](report/screenshots/16_cash_pool_statements_chart.png)* | Intercompany balances in the EUR pool against each participant's borrowing limit, intercompany interest this year, statements received by 07:00 by bank, and the list of late statements | Relationship to the pool account table for the limit, a series legend on the daily balance, a table that shows only late rows because the measure is blank otherwise |
 | [9 Bank Access & Controls](report/screenshots/17_controls_onboarding_chart.png)* | Signing rights still held by people who have left, the treasury control matrix for the latest quarter, controls with exceptions by quarter, and the new-entity onboarding tracker | `RELATED` across the signatory and person tables, an as-of date taken from the data, latest-quarter measures |
-| [10 Data & Forecast Quality](report/screenshots/6_data_and_forecast_quality.png) | Key, value and security checks, the README figures recalculated in DAX, and the weekly 13-week forecast error | Calculated tables evaluated at refresh, Power BI anomaly detection on the error line |
+| [10 Liquidity Stress](report/screenshots/19_liquidity_stress.png) | Low point against the minimum reserve for every quarter and scenario, the 13-week liquidity path by scenario, liquidity sources before and after the combined stress, and bank limit use with the money market fund look-through | A quarter dimension shared by five fact tables, scenario-fixed measures with `CALCULATE`, `REMOVEFILTERS` for all-quarter counts, a slicer that leaves the matrix unfiltered |
+| [11 Data & Forecast Quality](report/screenshots/6_data_and_forecast_quality.png) | Key, value and security checks, the README figures recalculated in DAX, and the weekly 13-week forecast error | Calculated tables evaluated at refresh, Power BI anomaly detection on the error line |
 | [Bank Detail](report/screenshots/8_bank_detail_drillthrough.png) (drill-through) | Monthly fees with an expected range, fees by category and the issue log for one bank | Drill-through on `DimBank[BankLabel]`, anomaly detection, a title written by a measure |
 | Bank Tooltip (report-page tooltip) | Exposure, limit, utilisation, spread, rating and days over limit for the bank under the cursor | Tooltip page on the utilisation chart |
 
-\* Pages 7 to 9 were added in December 2026. The page definitions are in the Power BI project; the linked images are charts drawn from the same tables by [`src/module_charts.py`](src/module_charts.py), and will be replaced by screenshots of the Power BI pages.
+\* Pages 7 to 9 were added in December 2026. The page definitions are in the Power BI project; the linked images are charts drawn from the same tables by [`src/module_charts.py`](src/module_charts.py), and will be replaced by screenshots of the Power BI pages. Page 10 links a screenshot of the Power BI page.
 
 Page 1 has a bookmark navigator with three views: *All data*, *Scenario: Polish bank breach* (Regional Bank PL only) and *Scenario: Holding company* (the in-house bank entity only). [The breach view with the bank tooltip](report/screenshots/7_scenario_polish_bank_breach_tooltip.png) shows one day of the breach: Regional Bank PL at 101% of its CHF 12m limit, rated BBB+ with a stable outlook, and 41 business days over the limit in total.
 
@@ -89,6 +91,18 @@ Row-level security has two roles on `DimEntity`: a static *Entity CFO – Poland
 - **The control matrix is tested from the data.** Of twelve treasury controls, eight are tested directly from the other modules: statement completeness, segregation of duties, mandates and eBanking access against leaving dates, intercompany and counterparty limits, the hedge corridor and guarantee renewals. The other four are manual and carry a synthetic sample-test result. In Q3 2026 four controls report exceptions, two of them key controls: the statement outage (TC-01), the leaver's mandates (TC-05), France's intercompany limit (TC-07) and the two guarantees without a renewal request (TC-09). Across eight quarters 11 of 96 tests had exceptions, including 42 business days over a counterparty limit in 2025 (TC-12).
 - **One new entity is late because of KYC.** Sentavo Nordic AB went live within two days of plan. For Sentavo Mexico the bank re-requested KYC documents twice, so KYC approval came 76 days late. The account opened on 17 September, and the statement connection and payment test are still open.
 
+### Liquidity stress test and fund look-through
+
+![Liquidity stress test](report/screenshots/18_liquidity_stress_chart.png)
+
+Every quarter-end, each source of liquidity is ranked by the week it can be used: current accounts, AAA money market funds and the undrawn committed facility at once, the VNAV fund after two days, notice accounts after a month, term deposits at maturity. Five scenarios then run the next 13 weeks forward from the trailing run rate of receipts, operating outflows and capex, with any dividend due in the period: a base case, a 30% fall in customer receipts, the failure of the bank with the largest direct exposure, a market stress (CHF +10%, the VNAV fund gated, a 1% liquidity fee on the other funds) and all three combined. The low point is tested against a minimum cash reserve of three months of operating outflows.
+
+- **Liquidity never runs out, but the reserve is used in 14 of 40 tests.** The lowest point across all tests is CHF 265.3m, in the combined scenario at the March 2026 quarter-end, against a reserve of CHF 461.4m. Until the end of 2025 only the combined scenario touches the reserve.
+- **After the acquisition, the facility was the buffer.** At the end of June 2026 CHF 260m of the facility was drawn and only CHF 72.7m was left undrawn. Liquidity was CHF 401.9m, already CHF 59.8m below the reserve in the base case, so every scenario that quarter starts inside the reserve. By September part of the drawing had been repaid and the base case is back to CHF 71.5m above the reserve, while the combined scenario is CHF 136.0m below it.
+- **The dividend quarter is the weak one.** March tests carry the April dividend. In March 2026 the failure of Core Bank 1 takes liquidity under the reserve in week 2.
+- **One bank holds too much of the cash.** Core Bank 1 has the largest direct exposure in 7 of 8 quarters, so it is the failed bank in almost every bank-failure test. Funds it sponsors are segregated and stay available.
+- **The look-through finds a breach the deposit report misses.** At the March 2025 quarter-end Core Bank 3 held CHF 84.0m of accounts and deposits, 93.4% of its CHF 90m limit. The money market funds held another CHF 7.0m of its paper, which with CHF 0.2m of hedge MTM takes the full exposure to 101.4%. No single corporate issuer inside the funds comes near the CHF 10m issuer limit (largest CHF 3.8m).
+
 These come from scenarios built into the generator, so the data has something to find (see below). The point is the model, the measures and the checks, not the story.
 
 ## How the figures are checked
@@ -101,14 +115,14 @@ Every figure in this README is calculated three times, independently:
 | SQL | DuckDB views over the CSV files in [`sql/`](sql). `src/run_sql_checks.py` compares every README figure with the SQL result and runs the data-quality checks. | `python src/run_sql_checks.py` |
 | pandas | `src/reconcile_dashboard.py` recomputes the same figures with pandas. | `python src/reconcile_dashboard.py data` |
 
-`pytest` (277 tests) compares SQL with pandas for every figure and both with the values in [`src/expected_figures.py`](src/expected_figures.py), which are the numbers quoted above. It also checks that the P&L actuals tie back to the fee and FX deal tables, that the reforecasts carry actuals for closed months, that the fee step-change view finds exactly the two built-in price changes, and that the FX channel gap within each pair stays under 1 bp. If the README and the data drift apart, a test fails.
+`pytest` (331 tests) compares SQL with pandas for every figure and both with the values in [`src/expected_figures.py`](src/expected_figures.py), which are the numbers quoted above. It also checks that the P&L actuals tie back to the fee and FX deal tables, that the reforecasts carry actuals for closed months, that the fee step-change view finds exactly the two built-in price changes, and that the FX channel gap within each pair stays under 1 bp. If the README and the data drift apart, a test fails.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q          # 277 tests
+python -m pytest -q          # 331 tests
 ```
 
-The suite had 102 tests for the original liquidity dashboard (cash, limits, forecast, budget, fees, deposits, FX execution). The FX hedging, credit facility, cash pool and controls modules brought it to 277. GitHub Actions runs the SQL checks, the pandas reconciliation and the full suite on every push.
+The suite had 102 tests for the original liquidity dashboard (cash, limits, forecast, budget, fees, deposits, FX execution). The FX hedging, credit facility, cash pool and controls modules brought it to 277, and the liquidity stress test and its Looker Studio page to 331. GitHub Actions runs the SQL checks, the pandas reconciliation and the full suite on every push.
 
 ## SQL layer
 
@@ -127,6 +141,7 @@ The views in [`sql/`](sql) read the CSV files directly (DuckDB, no server):
 | `11_cash_pool_statements.sql` | Intercompany balances tied back to the sweeps, positions against each participant's limit, limit-breach episodes, the header's net position per pool, intercompany interest by year, statement on-time share by bank, statement outages, and the 07:00 position against the actual balance |
 | `12_bank_access_controls.sql` | Leavers' mandates still valid, how fast each leaver's access was removed, eBanking segregation of duties, onboarding status by new entity, control results and quarterly summary, and the control evidence recomputed from the source tables |
 | `10_facility_covenants.sql` | Facility use at each test date, the covenant pack with headroom and status, net interest rebuilt from its parts, cash and drawn balance tied back to their sources, the guarantee register with expiry buckets, the renewal follow-up list and each lender's position |
+| `13_liquidity_stress.sql` | Stress results by scenario, opening liquidity and the 13-week path rebuilt as a running sum, the low point and first week under the reserve, the base buffer tied back to positions, deposits and the facility, counterparty exposure rebuilt from accounts, hedge MTM and the fund look-through, look-through breaches and issuer concentration |
 | `08_fx_execution.sql` | FX volume, notional-weighted spread and half-spread cost by pair, bank (with share of wallet) and pair × channel |
 
 ## Data model
@@ -177,6 +192,15 @@ Star schema, CHF reporting currency, October 2024 to September 2026 (business da
 | `FactOnboarding` | New entity × step | planned and actual date, status, days late, owner |
 | `DimControl` | Control | area, description, frequency, owner, key control, assertion, test basis |
 | `FactControlTest` | Quarter × control | exceptions, result, remediation due date |
+| `DimLiquidityPolicy` | Policy | stress horizon, minimum reserve rule, exposure basis, non-bank issuer limit |
+| `DimStressQuarter` | Quarter-end | test date, label (shared by the stress and look-through tables) |
+| `DimStressScenario` | Scenario | receipts factor, bank failure, CHF move, VNAV gate, liquidity fee |
+| `FactStressBuffer` | Quarter × scenario × source | amount before and after stress, week available |
+| `FactStressPath` | Quarter × scenario × week | inflows, outflows, releases, liquidity, reserve |
+| `FactStressTest` | Quarter × scenario | opening liquidity, low point and week, reserve, headroom, first week below reserve, result |
+| `DimIssuer` | Issuer held by the funds | type, linked counterparty bank |
+| `FactMMFLookThrough` | Quarter × fund × issuer | share of the fund, exposure (CHF) |
+| `FactCounterpartyExposure` | Quarter × bank | accounts and deposits, positive hedge MTM, look-through, limit, utilisation, status |
 | `MarketBenchmarkRates` | Day × benchmark | SARON / €STR / SOFR (illustrative) |
 | `MarketFXRates` | Day × currency | CHF per unit (illustrative) |
 
@@ -184,7 +208,7 @@ The treasury P&L is built from the other tables, so actuals tie back to them: in
 
 ## Measures
 
-171 measures in thirteen display folders, plus a calculation group and two roles. The model is saved as a Power BI Project, so every measure is a text file under [`report/Sentavo_Treasury_Dashboard.SemanticModel/definition`](report/Sentavo_Treasury_Dashboard.SemanticModel/definition). [`dax/measures.dax`](dax/measures.dax) is a readable copy. The ones worth a look:
+205 measures in fourteen display folders, plus a calculation group and two roles. The model is saved as a Power BI Project, so every measure is a text file under [`report/Sentavo_Treasury_Dashboard.SemanticModel/definition`](report/Sentavo_Treasury_Dashboard.SemanticModel/definition). [`dax/measures.dax`](dax/measures.dax) is a readable copy. The ones worth a look:
 
 - **Snapshot measures.** Cash and bank exposure take the last date in the filter context instead of summing balances over time. On a card that is the as-of date, and on a daily line chart each point is that day.
 - **WAPE uses one base.** The denominator is always the 1-week actuals, so errors at 1, 4 and 13 weeks are comparable.
@@ -193,6 +217,7 @@ The treasury P&L is built from the other tables, so actuals tie back to them: in
 - **`USERELATIONSHIP`.** Deposits are related to the date table on start date (active) and maturity date (inactive). The maturity ladder switches to the maturity date inside the measure.
 - **Rolling 3-month fee change.** Comparing three months with the same three months a year earlier removes monthly noise, so only lasting price changes cross the ±15% band. The measure stays blank until a full prior-year window exists.
 - **FX spread weighted by notional.** A simple average would let small deals set the price. The spread is weighted by CHF notional, and the cost is half the spread on each deal, the same basis as FX cost in the treasury P&L.
+- **Stress results by quarter.** The stress tables share a quarter dimension. Cards fix the scenario inside the measure (base case or combined), counts across all quarters use `REMOVEFILTERS`, and the quarter slicer does not filter the matrix, so the whole history stays visible while the path and the bank chart follow the selected quarter.
 - **Variance commentary.** The commentary on the budget page is written by DAX: the result against budget, the line with the largest variance and the bank most over its fee budget.
 
 ## Scenarios built into the data
@@ -209,15 +234,29 @@ The treasury P&L is built from the other tables, so actuals tie back to them: in
 - **FX hedging programme** ([`src/fx_hedging.py`](src/fx_hedging.py), its own random stream, so every table above is unchanged). Forecast exposure in EUR, USD, GBP, PLN and SGD, hedged at each month-end towards a layered target with forwards priced by covered interest parity. The USD forecast rises 45% at the March 2026 month-end and USD hedges are not topped up for two month-ends. The EUR forecast is cut 35% at the November 2025 month-end and the excess is closed out at the January month-end. Budget rates are the September spot.
 - **Credit facility** ([`src/facility.py`](src/facility.py), its own random stream). A CHF 400m revolving facility, SARON + 0.90% with a commitment fee of 35% of the margin, and a CHF 90m guarantee sublimit that fills as new sites need rental and customs guarantees. CHF 60m is drawn as a dividend bridge in April–June 2025. CHF 260m is drawn for an acquisition on 14 April 2026 and rolled on 14 July with CHF 100m repaid. A one-off charge cuts Q2 2026 EBITDA to CHF 52m. Quarterly tests use the cash in the liquidity table and interest income from the treasury P&L. Before Q4 2024, where the dataset has no history, LTM interest income uses the Q4 2024 run rate. Two guarantees expire within 30 days of the last date without a renewal request.
 - **Cash pool and statements** ([`src/cash_pool.py`](src/cash_pool.py), its own random stream). Zero-balancing EUR and CHF pools with their own accounts. They show how the pool works and do not feed the liquidity table. Each participant's intercompany position follows a planned path with mean-reverting noise and a month-end dip, and Sentavo France turns into a borrower from January 2026. Intercompany interest is the benchmark plus 0.10% for lenders and plus 0.60% for borrowers. Statements are due by 07:00 the next business day, and Regional Bank PL sends none for 22 to 25 September 2026.
+- **Liquidity stress test** ([`src/liquidity_stress.py`](src/liquidity_stress.py), its own random stream, built from the tables above). Run rates are the trailing 13-week actuals by category, intercompany flows net to zero, dividends due in the next 13 weeks are taken as known, facility drawings that mature inside the horizon are rolled, and deposits maturing after week 13 are not broken. Each money market fund holds a mix of bank paper, corporate CP, government paper and repo, with Core Bank 3 paper concentrated in the EUR funds.
 - **Bank access and controls** ([`src/controls.py`](src/controls.py), its own random stream). Thirteen people with mandates and eBanking access. One leaver is removed on time and one keeps two mandates at Regional Bank CH. Two new entities are onboarded, with Mexico's KYC delayed. Twelve controls are tested each quarter. Eight of them take their result from the data, and the tests check that result against evidence recomputed independently in SQL.
 
-## Facility data in BigQuery and Looker Studio
+## Live pages in Looker Studio (BigQuery)
 
-The six facility tables are also loaded into a BigQuery sandbox (dataset `facility`, EU location) from the CSV files in `data/`. Two views in [`sql/bigquery/facility_views.sql`](sql/bigquery/facility_views.sql) prepare a one-row snapshot and the list of guarantees due within 90 days. A Looker Studio page ([open the report](https://datastudio.google.com/reporting/554f63dc-eee9-4670-a05a-85f388d11bac)) reads the tables and views directly: facility use against the CHF 400m commitment, net leverage by quarter against the 2.50x maximum, and the guarantees to renew.
+Power BI files open only in Power BI, so two modules are also published as a [Looker Studio report](https://datastudio.google.com/reporting/554f63dc-eee9-4670-a05a-85f388d11bac) that anyone with the link can click through in a browser. Both pages read tables in a BigQuery sandbox (EU location) built from the files in `data/`.
+
+**Facility & Covenants.** The six facility tables are loaded from the CSV files into the dataset `facility`. Two views in [`sql/bigquery/facility_views.sql`](sql/bigquery/facility_views.sql) prepare a one-row snapshot and the list of guarantees due within 90 days. The page shows facility use against the CHF 400m commitment, net leverage by quarter against the 2.50x maximum, and the guarantees to renew. The check query at the end of the SQL file returns the same figures as the tests: peak use 83.6%, peak net leverage 2.12x, CHF 160.0m drawn and CHF 159.9m available on 30 September 2026, 11 guarantees due within 90 days and 2 without a renewal request.
 
 ![Facility page in Looker Studio on BigQuery](report/screenshots/14_bigquery_data_studio_facility.png)
 
-The check query at the end of the SQL file returns the same figures as the tests: peak use 83.6%, peak net leverage 2.12x, CHF 160.0m drawn and CHF 159.9m available on 30 September 2026, 11 guarantees due within 90 days and 2 without a renewal request. Tables in a BigQuery sandbox expire after 60 days, so the page needs a reload of the CSV files after that.
+**[Liquidity Stress](https://datastudio.google.com/reporting/554f63dc-eee9-4670-a05a-85f388d11bac/page/p_j1twexfv9d).** [`src/bigquery_stress_sql.py`](src/bigquery_stress_sql.py) writes [`sql/bigquery/stress_tables.sql`](sql/bigquery/stress_tables.sql), which creates three tables in the dataset `stress` in CHF millions: the 40 test results, the weekly liquidity path with the minimum reserve as its own series, and bank exposure with the fund look-through. The page shows the headroom table for every quarter-end and scenario with the 14 tests below the reserve in red; a quarter selector drives the 13-week path and the bank limit chart, so choosing Q1 2025 shows Core Bank 3 going over its limit only once the money market funds are looked through. The check query returns 40 tests, 14 below the reserve, CHF −136.0m combined headroom in Q3 2026, a CHF 265.3m low point and Core Bank 3 at 101.4% of its limit in Q1 2025.
+
+Tables in a BigQuery sandbox expire after 60 days, so the pages need a reload of the tables after that.
+
+## How the work is published
+
+| Where | What it is for |
+|---|---|
+| [Looker Studio report](https://datastudio.google.com/reporting/554f63dc-eee9-4670-a05a-85f388d11bac) | Clicking through the facility and stress pages in a browser, no software needed |
+| This repository | The data generator, SQL, DAX, Power BI project, tests and the findings above |
+| `report/Sentavo_Treasury_Dashboard.pbip` | The full eleven-page report, opened in Power BI Desktop |
+| [Screenshots](report/screenshots) | Every Power BI page as an image |
 
 ## Repository structure
 
@@ -226,9 +265,10 @@ data/    sentavo_treasury_dataset.xlsx and one CSV per table
 dax/     measures.dax: readable copy of the measures, calculation group and roles
 report/  Sentavo_Treasury_Dashboard.pbip (Power BI Project: model and pages as text)
          screenshots/, treasury_dark_theme.json
-sql/     DuckDB views; sql/bigquery/ views for the BigQuery copy of the facility data
+sql/     DuckDB views; sql/bigquery/ views and tables for the Looker Studio pages
 reports/ covenant packs written by src/covenant_pack.py
 src/     generate_data.py (fixed seed), fx_hedging.py, facility.py, cash_pool.py, controls.py,
+         liquidity_stress.py, bigquery_stress_sql.py (BigQuery tables for Looker Studio),
          reconcile_dashboard.py (pandas), run_sql_checks.py (SQL),
          expected_figures.py (the README figures), covenant_pack.py, module_charts.py
 tests/   pytest
@@ -243,10 +283,22 @@ pip install -r requirements.txt
 python src/generate_data.py           # regenerate the data (fixed seed)
 python src/run_sql_checks.py          # SQL checks against the README figures
 python src/reconcile_dashboard.py data
-python -m pytest -q                   # 277 tests
+python -m pytest -q                   # 331 tests
 python src/module_charts.py           # charts for the facility, cash pool and controls sections
+python src/bigquery_stress_sql.py     # BigQuery tables for the Looker Studio stress page
 ```
 
 ## Tools
 
 Power BI Desktop (Power Query, DAX, TMDL, Power BI Project format, calculation groups, row-level security, drill-through, report-page tooltips, bookmarks, anomaly detection), SQL (DuckDB, BigQuery), Looker Studio, Python (pandas, NumPy, pytest, matplotlib).
+
+## Versions
+
+| Version | Date | What changed |
+|---|---|---|
+| 1 | 2 December 2026 | Ten report pages: liquidity, bank limits, budget, bank fees, deposits, FX execution and hedging, credit facility and covenants, cash pool and statements, bank access and controls, data quality. 277 tests |
+| 2 | 3 December 2026 | Liquidity stress test: five scenarios over eight quarter-ends, a minimum cash reserve, and bank limit use with the money market fund look-through. New Power BI page, SQL views, pandas recalculation and a Looker Studio page on BigQuery. 331 tests |
+
+## Licence
+
+Copyright (c) 2026 Alexander Burblis. All rights reserved. The repository is shared so that it can be read and evaluated; it may not be copied, reused or redistributed without written permission. See [LICENSE](LICENSE).
