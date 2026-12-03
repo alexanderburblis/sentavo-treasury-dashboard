@@ -1,5 +1,5 @@
 // Sentavo Treasury Control Tower: measures
-// All measures live in the _Measures table, in display folders 1 to 13.
+// All measures live in the _Measures table, in display folders 1 to 14.
 // Reporting currency is CHF. The model itself is saved as a Power BI Project:
 // report/Sentavo_Treasury_Dashboard.SemanticModel/definition (TMDL). This file
 // is a readable copy of the measures, the calculation group and the RLS roles.
@@ -990,3 +990,139 @@ DimEntity[EntityKey]
 // 13 Bank access & controls
 [Latest Control Exceptions] =
     VAR _q = CALCULATE ( MAX ( FactControlTest[QuarterEnd] ), ALL ( FactControlTest ) ) RETURN CALCULATE ( SUM ( FactControlTest[Exceptions] ), FactControlTest[QuarterEnd] = _q )
+
+// 14 Liquidity stress
+[Stress Opening Liquidity CHF] =
+    VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactStressTest[OpeningLiquidity_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+
+// 14 Liquidity stress
+[Stress Low Point CHF] =
+    VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactStressTest[LowPoint_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+
+// 14 Liquidity stress
+[Stress Minimum Reserve CHF] =
+    VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactStressTest[MinReserve_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+
+// 14 Liquidity stress
+[Stress Headroom CHF] =
+    [Stress Low Point CHF] - [Stress Minimum Reserve CHF] * COUNTROWS ( VALUES ( FactStressTest[ScenarioKey] ) )
+
+// 14 Liquidity stress
+[Stress Cover Ratio] =
+    DIVIDE ( [Stress Low Point CHF], [Stress Minimum Reserve CHF] * COUNTROWS ( VALUES ( FactStressTest[ScenarioKey] ) ) )
+
+// 14 Liquidity stress
+[Stress Tests] =
+    COUNTROWS ( FactStressTest )
+
+// 14 Liquidity stress
+[Stress Tests Below Reserve] =
+    COUNTROWS ( FILTER ( FactStressTest, FactStressTest[LowPoint_CHF] < FactStressTest[MinReserve_CHF] ) )
+
+// 14 Liquidity stress
+[Stress Liquidity CHF] =
+    SUM ( FactStressPath[Liquidity_CHF] )
+
+// 14 Liquidity stress
+[Stress Reserve Line CHF] =
+    MAX ( FactStressPath[Reserve_CHF] )
+
+// 14 Liquidity stress
+[Stress Buffer Before CHF] =
+    VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactStressBuffer[Amount_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+
+// 14 Liquidity stress
+[Stress Buffer After CHF] =
+    VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactStressBuffer[Stressed_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+
+// 14 Liquidity stress
+[Stress Buffer Lost CHF] =
+    [Stress Buffer Before CHF] - [Stress Buffer After CHF]
+
+// 14 Liquidity stress
+[Cpty Direct CHF] =
+    VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactCounterpartyExposure[Direct_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+
+// 14 Liquidity stress
+[Cpty Positive MTM CHF] =
+    VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactCounterpartyExposure[PositiveMTM_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+
+// 14 Liquidity stress
+[Cpty Look-Through CHF] =
+    VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactCounterpartyExposure[LookThrough_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+
+// 14 Liquidity stress
+[Cpty Total Exposure CHF] =
+    [Cpty Direct CHF] + [Cpty Positive MTM CHF] + [Cpty Look-Through CHF]
+
+// 14 Liquidity stress
+[Cpty Limit CHF] =
+    VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactCounterpartyExposure[Limit_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+
+// 14 Liquidity stress
+[Cpty Utilisation Direct %] =
+    DIVIDE ( [Cpty Direct CHF] + [Cpty Positive MTM CHF], [Cpty Limit CHF] )
+
+// 14 Liquidity stress
+[Cpty Utilisation Total %] =
+    DIVIDE ( [Cpty Total Exposure CHF], [Cpty Limit CHF] )
+
+// 14 Liquidity stress
+[Banks Over Limit After Look-Through] =
+    COUNTROWS ( FILTER ( FactCounterpartyExposure, FactCounterpartyExposure[Status] = "Over limit only after look-through" ) )
+
+// 14 Liquidity stress
+[Fund Look-Through CHF] =
+    SUM ( FactMMFLookThrough[Exposure_CHF] )
+
+// 14 Liquidity stress
+[Stress Opening Liquidity Base CHF] =
+    CALCULATE ( [Stress Opening Liquidity CHF], DimStressScenario[ScenarioKey] = "S0" )
+
+// 14 Liquidity stress
+[Stress Low Point Combined CHF] =
+    CALCULATE ( [Stress Low Point CHF], DimStressScenario[ScenarioKey] = "S4" )
+
+// 14 Liquidity stress
+[Stress Headroom Combined CHF] =
+    CALCULATE ( [Stress Headroom CHF], DimStressScenario[ScenarioKey] = "S4" )
+
+// 14 Liquidity stress
+[Stress Tests Below Reserve All Quarters] =
+    CALCULATE ( [Stress Tests Below Reserve], REMOVEFILTERS ( DimStressQuarter ) )
+
+// 14 Liquidity stress
+[Banks Over Limit After Look-Through All Quarters] =
+    CALCULATE ( [Banks Over Limit After Look-Through], REMOVEFILTERS ( DimStressQuarter ) )
+
+// 14 Liquidity stress
+[Stress Buffer Base CHF] =
+    CALCULATE ( [Stress Buffer Before CHF], DimStressScenario[ScenarioKey] = "S0" )
+
+// 14 Liquidity stress
+[Stress Buffer Combined CHF] =
+    CALCULATE ( [Stress Buffer After CHF], DimStressScenario[ScenarioKey] = "S4" )
+
+// 14 Liquidity stress
+[Cpty Direct % of Limit] =
+    DIVIDE ( [Cpty Direct CHF], [Cpty Limit CHF] )
+
+// 14 Liquidity stress
+[Cpty MTM % of Limit] =
+    DIVIDE ( [Cpty Positive MTM CHF], [Cpty Limit CHF] )
+
+// 14 Liquidity stress
+[Cpty Look-Through % of Limit] =
+    DIVIDE ( [Cpty Look-Through CHF], [Cpty Limit CHF] )
+
+// 14 Liquidity stress
+[Stress Headroom CHF m] =
+    DIVIDE ( [Stress Headroom CHF], 1000000 )
+
+// 14 Liquidity stress
+[Stress Buffer Base CHF m] =
+    DIVIDE ( [Stress Buffer Base CHF], 1000000 )
+
+// 14 Liquidity stress
+[Stress Buffer Combined CHF m] =
+    DIVIDE ( [Stress Buffer Combined CHF], 1000000 )

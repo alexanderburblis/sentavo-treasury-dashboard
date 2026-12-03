@@ -1,0 +1,76 @@
+table DimLiquidityPolicy
+	lineageTag: a990fafa-cab4-4f8c-99ee-ebf9ef262d40
+
+	column PolicyKey
+		dataType: string
+		lineageTag: 495955e5-854a-4112-9e63-dbc3f7f9042c
+		summarizeBy: none
+		sourceColumn: PolicyKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column HorizonWeeks
+		dataType: int64
+		formatString: 0
+		lineageTag: e8469ac4-712b-4342-8d04-620dc7dd5cae
+		summarizeBy: none
+		sourceColumn: HorizonWeeks
+
+		annotation SummarizationSetBy = Automatic
+
+	column MinReserveRule
+		dataType: string
+		lineageTag: 67549412-f57a-4686-9700-b4bed61f45b6
+		summarizeBy: none
+		sourceColumn: MinReserveRule
+
+		annotation SummarizationSetBy = Automatic
+
+	column MinReserveMonths
+		dataType: int64
+		formatString: 0
+		lineageTag: 41379752-8e20-4b2e-99cd-480afff4e207
+		summarizeBy: none
+		sourceColumn: MinReserveMonths
+
+		annotation SummarizationSetBy = Automatic
+
+	column BankExposureBasis
+		dataType: string
+		lineageTag: 4d200bbd-1f1f-42f6-8c21-9b268dfb0256
+		summarizeBy: none
+		sourceColumn: BankExposureBasis
+
+		annotation SummarizationSetBy = Automatic
+
+	column NonBankIssuerLimit_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 233dc84c-b369-42f2-af27-4cb73ec86880
+		summarizeBy: sum
+		sourceColumn: NonBankIssuerLimit_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column LookThroughFrequency
+		dataType: string
+		lineageTag: 0267c3fb-68ef-4e40-b57b-cb2bc02032d8
+		summarizeBy: none
+		sourceColumn: LookThroughFrequency
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimLiquidityPolicy = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="DimLiquidityPolicy",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"PolicyKey", type text}, {"HorizonWeeks", Int64.Type}, {"MinReserveRule", type text}, {"MinReserveMonths", Int64.Type}, {"BankExposureBasis", type text}, {"NonBankIssuerLimit_CHF", type number}, {"LookThroughFrequency", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

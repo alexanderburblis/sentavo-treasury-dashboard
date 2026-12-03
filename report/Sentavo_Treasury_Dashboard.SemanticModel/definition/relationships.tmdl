@@ -248,3 +248,52 @@ relationship 2f58927a-770e-45d3-93b9-6c8e7ae8bc7e
 relationship 169e4648-9707-4bbc-a101-5b8300cdb5df
 	fromColumn: FactControlTest.ControlID
 	toColumn: DimControl.ControlID
+
+relationship a4a58686-cab6-4b06-a671-b75902942cc3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactStressTest.QuarterEnd
+	toColumn: DimStressQuarter.QuarterEnd
+
+relationship 5ffafcef-96a3-4f4f-abd9-799d2d161448
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactStressPath.QuarterEnd
+	toColumn: DimStressQuarter.QuarterEnd
+
+relationship 335888dd-aa64-46bc-857b-5d3c0316d8b6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactStressBuffer.QuarterEnd
+	toColumn: DimStressQuarter.QuarterEnd
+
+relationship 91196c20-58c3-49f8-bfa0-cc7265b33db4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactMMFLookThrough.QuarterEnd
+	toColumn: DimStressQuarter.QuarterEnd
+
+relationship 7f1fd4da-dc48-489a-894d-50fafc6b6468
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FactCounterpartyExposure.QuarterEnd
+	toColumn: DimStressQuarter.QuarterEnd
+
+relationship 87bbd251-2cd3-479f-aecf-ba18eb2dab09
+	fromColumn: FactStressTest.ScenarioKey
+	toColumn: DimStressScenario.ScenarioKey
+
+relationship 67d0cd26-063f-4a05-bf7b-3be76ba4b2c8
+	fromColumn: FactStressPath.ScenarioKey
+	toColumn: DimStressScenario.ScenarioKey
+
+relationship db66676e-b03f-4846-a51e-5e6d3ff6b020
+	fromColumn: FactStressBuffer.ScenarioKey
+	toColumn: DimStressScenario.ScenarioKey
+
+relationship 978f8b13-7723-4876-90e7-976d623b92c2
+	fromColumn: FactMMFLookThrough.IssuerKey
+	toColumn: DimIssuer.IssuerKey
+
+relationship 75af857a-e1de-40d4-b1c8-b1815cca25da
+	fromColumn: FactMMFLookThrough.FundKey
+	toColumn: DimFund.FundKey
+
+relationship 00e26414-bcde-467f-b996-151b526a2cf0
+	fromColumn: FactCounterpartyExposure.BankKey
+	toColumn: DimBank.BankKey

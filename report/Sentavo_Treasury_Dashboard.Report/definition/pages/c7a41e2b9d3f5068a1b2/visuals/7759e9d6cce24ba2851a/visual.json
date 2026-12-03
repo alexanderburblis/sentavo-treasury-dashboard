@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "7759e9d6cce24ba2851a",
+  "position": {
+    "x": 731,
+    "y": 14,
+    "z": 4000,
+    "height": 90,
+    "width": 172,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Stress Headroom Combined CHF"
+                }
+              },
+              "queryRef": "_Measures.Stress Headroom Combined CHF",
+              "nativeQueryRef": "Stress Headroom Combined CHF",
+              "displayName": "Headroom, combined"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

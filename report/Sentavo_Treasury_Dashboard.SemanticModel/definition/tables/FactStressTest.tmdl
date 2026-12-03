@@ -1,0 +1,180 @@
+table FactStressTest
+	lineageTag: cf145389-40b2-4aaf-a00c-4c28e878862a
+
+	column QuarterEnd
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 44f19d04-41ac-4e5f-b791-2d1773c48b81
+		summarizeBy: none
+		sourceColumn: QuarterEnd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TestDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 8998b066-3b56-44da-bc52-f51cfa769bc7
+		summarizeBy: none
+		sourceColumn: TestDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ScenarioKey
+		dataType: string
+		lineageTag: 09e75163-ce4a-4ea9-9196-35fedf306ada
+		summarizeBy: none
+		sourceColumn: ScenarioKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column FailedBankKey
+		dataType: string
+		lineageTag: caa0ba85-ae53-457e-b9b8-31f680490cf1
+		summarizeBy: none
+		sourceColumn: FailedBankKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column OpeningLiquidity_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 4ab5efed-09d5-4d4d-b83b-0670f744b3c0
+		summarizeBy: sum
+		sourceColumn: OpeningLiquidity_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column LockedBeyondHorizon_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: f21fe208-0459-4e02-b87a-2efde90fca7a
+		summarizeBy: sum
+		sourceColumn: LockedBeyondHorizon_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeeklyReceipts_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 7c4055a5-a1fd-41b1-92d6-80fcd59180d2
+		summarizeBy: sum
+		sourceColumn: WeeklyReceipts_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeeklyOperatingOut_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 6350ceda-1924-4861-bc21-1d40ea2653b2
+		summarizeBy: sum
+		sourceColumn: WeeklyOperatingOut_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeeklyCapex_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: a7d987ca-0b56-46d0-9bc4-2dc679d1c7b5
+		summarizeBy: sum
+		sourceColumn: WeeklyCapex_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column ScheduledDividend_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: c747a923-889d-446d-bb52-2b4a108814ca
+		summarizeBy: sum
+		sourceColumn: ScheduledDividend_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column LowPoint_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: c45f1f0c-6e4c-4a34-959b-561c27c97607
+		summarizeBy: sum
+		sourceColumn: LowPoint_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column LowPointWeek
+		dataType: int64
+		formatString: 0
+		lineageTag: 1bdfeb5f-96af-4e38-b446-f8431123e7e0
+		summarizeBy: none
+		sourceColumn: LowPointWeek
+
+		annotation SummarizationSetBy = Automatic
+
+	column EndLiquidity_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: f74a2ce4-882c-44b4-bd00-f327b77894f6
+		summarizeBy: sum
+		sourceColumn: EndLiquidity_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column MinReserve_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: d343bcf4-dda6-4d10-93e8-1e2a90901d8d
+		summarizeBy: sum
+		sourceColumn: MinReserve_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Headroom_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: e9600fb8-551e-437f-9294-d3591cd25375
+		summarizeBy: sum
+		sourceColumn: Headroom_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column CoverRatio
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 2a16c1e9-cec6-4b89-8c4f-b42a190b507a
+		summarizeBy: none
+		sourceColumn: CoverRatio
+
+		annotation SummarizationSetBy = Automatic
+
+	column FirstWeekBelowReserve
+		dataType: int64
+		formatString: 0
+		lineageTag: d342aa88-3b61-4f64-9581-156cc6159ca4
+		summarizeBy: none
+		sourceColumn: FirstWeekBelowReserve
+
+		annotation SummarizationSetBy = Automatic
+
+	column Result
+		dataType: string
+		lineageTag: b4a6e751-a43b-4e7b-8a49-d73f8c3d3826
+		summarizeBy: none
+		sourceColumn: Result
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactStressTest = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactStressTest",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"QuarterEnd", type date}, {"TestDate", type date}, {"ScenarioKey", type text}, {"FailedBankKey", type text}, {"OpeningLiquidity_CHF", type number}, {"LockedBeyondHorizon_CHF", type number}, {"WeeklyReceipts_CHF", type number}, {"WeeklyOperatingOut_CHF", type number}, {"WeeklyCapex_CHF", type number}, {"ScheduledDividend_CHF", type number}, {"LowPoint_CHF", type number}, {"LowPointWeek", Int64.Type}, {"EndLiquidity_CHF", type number}, {"MinReserve_CHF", type number}, {"Headroom_CHF", type number}, {"CoverRatio", type number}, {"FirstWeekBelowReserve", Int64.Type}, {"Result", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

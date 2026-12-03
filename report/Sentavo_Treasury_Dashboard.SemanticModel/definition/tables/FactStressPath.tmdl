@@ -1,0 +1,101 @@
+table FactStressPath
+	lineageTag: 30384383-4ab5-49eb-a6eb-b9c5372b305a
+
+	column QuarterEnd
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 15197fc1-d6d7-4bb3-8f07-b1e66c667607
+		summarizeBy: none
+		sourceColumn: QuarterEnd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ScenarioKey
+		dataType: string
+		lineageTag: dc057644-5cc8-4795-9cfd-3472cb42dece
+		summarizeBy: none
+		sourceColumn: ScenarioKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Week
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b8169b2-1325-425a-8275-acf6120a1294
+		summarizeBy: none
+		sourceColumn: Week
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekEnding
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 1425fd45-957c-4598-9f33-ac9dd234c977
+		summarizeBy: none
+		sourceColumn: WeekEnding
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Inflows_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: d24e268d-f04f-440a-ae62-5236e7aaf01a
+		summarizeBy: sum
+		sourceColumn: Inflows_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Outflows_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 4735f1f4-8e52-465f-9434-7dafb28a6f58
+		summarizeBy: sum
+		sourceColumn: Outflows_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Releases_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: ffbf8faa-8241-4c3f-9f72-3849e1732119
+		summarizeBy: sum
+		sourceColumn: Releases_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Liquidity_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 6d36cce0-6eda-4c40-9fc1-7010aab146ee
+		summarizeBy: sum
+		sourceColumn: Liquidity_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Reserve_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 239364ae-98d9-4e11-ab2c-f5f775baf58a
+		summarizeBy: sum
+		sourceColumn: Reserve_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactStressPath = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactStressPath",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"QuarterEnd", type date}, {"ScenarioKey", type text}, {"Week", Int64.Type}, {"WeekEnding", type date}, {"Inflows_CHF", type number}, {"Outflows_CHF", type number}, {"Releases_CHF", type number}, {"Liquidity_CHF", type number}, {"Reserve_CHF", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

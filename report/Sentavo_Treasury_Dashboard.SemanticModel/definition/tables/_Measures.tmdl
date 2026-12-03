@@ -1090,6 +1090,176 @@ table _Measures
 
 		annotation SummarizationSetBy = Automatic
 
+	measure 'Stress Opening Liquidity CHF' = VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactStressTest[OpeningLiquidity_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: ad2e8d45-5558-4ab0-a3f8-c2686bbac543
+
+	measure 'Stress Low Point CHF' = VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactStressTest[LowPoint_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 46855350-050a-42a8-a685-8379e3e2e3cc
+
+	measure 'Stress Minimum Reserve CHF' = VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( MAX ( FactStressTest[MinReserve_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 71f35fcf-806e-4b3c-bde2-c03f95c001e6
+
+	measure 'Stress Headroom CHF' = [Stress Low Point CHF] - [Stress Minimum Reserve CHF] * COUNTROWS ( VALUES ( FactStressTest[ScenarioKey] ) )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 3f2f71ae-8ed6-4f76-ab32-fb62c4969882
+
+	measure 'Stress Cover Ratio' = DIVIDE ( [Stress Low Point CHF], [Stress Minimum Reserve CHF] * COUNTROWS ( VALUES ( FactStressTest[ScenarioKey] ) ) )
+		formatString: 0.00"x"
+		displayFolder: 14 Liquidity stress
+		lineageTag: dcd565bb-a103-492a-8699-efc6d8930380
+
+	measure 'Stress Tests' = COUNTROWS ( FactStressTest )
+		formatString: 0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 552e2564-8fe8-49e6-802c-dca641e69fc1
+
+	measure 'Stress Tests Below Reserve' = COUNTROWS ( FILTER ( FactStressTest, FactStressTest[LowPoint_CHF] < FactStressTest[MinReserve_CHF] ) )
+		formatString: 0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 86c92850-ea3f-486f-8732-10fba1f919db
+
+	measure 'Stress Liquidity CHF' = SUM ( FactStressPath[Liquidity_CHF] )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 68bb7d3c-f63e-49bf-a7a0-6b3b7a742cb7
+
+	measure 'Stress Reserve Line CHF' = MAX ( FactStressPath[Reserve_CHF] )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 26194168-d3e2-4b3a-aa93-dbe98f7c3e45
+
+	measure 'Stress Buffer Before CHF' = VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactStressBuffer[Amount_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 5bda7abb-9a8f-4556-9584-3edcec7f1aac
+
+	measure 'Stress Buffer After CHF' = VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactStressBuffer[Stressed_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: fa09e430-8cdb-4ba3-ba0c-e62005be49dd
+
+	measure 'Stress Buffer Lost CHF' = [Stress Buffer Before CHF] - [Stress Buffer After CHF]
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: f16abe3c-ce8d-4677-9992-0f7c77e78b2f
+
+	measure 'Cpty Direct CHF' = VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactCounterpartyExposure[Direct_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 91fd9681-e186-41dd-9809-1945c5d47552
+
+	measure 'Cpty Positive MTM CHF' = VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactCounterpartyExposure[PositiveMTM_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 58b8fa64-07f9-4a70-ad74-7f090b34d26b
+
+	measure 'Cpty Look-Through CHF' = VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactCounterpartyExposure[LookThrough_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 5045b2a8-2ffc-45a0-9d29-2546520b1d19
+
+	measure 'Cpty Total Exposure CHF' = [Cpty Direct CHF] + [Cpty Positive MTM CHF] + [Cpty Look-Through CHF]
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 270ff5f4-912c-4e0d-9534-5f6907fd4e36
+
+	measure 'Cpty Limit CHF' = VAR _q = MAX ( DimStressQuarter[QuarterEnd] ) RETURN CALCULATE ( SUM ( FactCounterpartyExposure[Limit_CHF] ), DimStressQuarter[QuarterEnd] = _q )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 4ab7206f-ec24-4594-8a7c-79237fab089a
+
+	measure 'Cpty Utilisation Direct %' = DIVIDE ( [Cpty Direct CHF] + [Cpty Positive MTM CHF], [Cpty Limit CHF] )
+		formatString: 0.0%
+		displayFolder: 14 Liquidity stress
+		lineageTag: 0e90b707-b2e6-47b9-bde5-337d478f1224
+
+	measure 'Cpty Utilisation Total %' = DIVIDE ( [Cpty Total Exposure CHF], [Cpty Limit CHF] )
+		formatString: 0.0%
+		displayFolder: 14 Liquidity stress
+		lineageTag: 7e5fb797-c5b6-4f49-9f48-0f4ce2401a97
+
+	measure 'Banks Over Limit After Look-Through' = COUNTROWS ( FILTER ( FactCounterpartyExposure, FactCounterpartyExposure[Status] = "Over limit only after look-through" ) )
+		formatString: 0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 93f1f18b-187f-4fda-9e50-72980068f98a
+
+	measure 'Fund Look-Through CHF' = SUM ( FactMMFLookThrough[Exposure_CHF] )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: f6654e27-9ad4-4962-96a5-8d87fa8228fc
+
+	measure 'Stress Opening Liquidity Base CHF' = CALCULATE ( [Stress Opening Liquidity CHF], DimStressScenario[ScenarioKey] = "S0" )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: d026af20-cb15-45de-8b38-778ac811d2ce
+
+	measure 'Stress Low Point Combined CHF' = CALCULATE ( [Stress Low Point CHF], DimStressScenario[ScenarioKey] = "S4" )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 8e793d3f-5d35-42ef-835d-5bed3ca5d5fa
+
+	measure 'Stress Headroom Combined CHF' = CALCULATE ( [Stress Headroom CHF], DimStressScenario[ScenarioKey] = "S4" )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: f9f0b88a-78ba-4e24-9bc3-feb8385d22af
+
+	measure 'Stress Tests Below Reserve All Quarters' = CALCULATE ( [Stress Tests Below Reserve], REMOVEFILTERS ( DimStressQuarter ) )
+		formatString: 0
+		displayFolder: 14 Liquidity stress
+		lineageTag: dae2625f-7c3d-4663-abfd-a13dc068ae3e
+
+	measure 'Banks Over Limit After Look-Through All Quarters' = CALCULATE ( [Banks Over Limit After Look-Through], REMOVEFILTERS ( DimStressQuarter ) )
+		formatString: 0
+		displayFolder: 14 Liquidity stress
+		lineageTag: c65de5b3-6157-4cad-b562-69c60d1d1773
+
+	measure 'Stress Buffer Base CHF' = CALCULATE ( [Stress Buffer Before CHF], DimStressScenario[ScenarioKey] = "S0" )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 05b8da01-79ff-4d6a-b64d-25d0f36db65f
+
+	measure 'Stress Buffer Combined CHF' = CALCULATE ( [Stress Buffer After CHF], DimStressScenario[ScenarioKey] = "S4" )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: f1b84fa1-1bcf-4bea-8a29-0da0c72196c6
+
+	measure 'Cpty Direct % of Limit' = DIVIDE ( [Cpty Direct CHF], [Cpty Limit CHF] )
+		formatString: 0%
+		displayFolder: 14 Liquidity stress
+		lineageTag: bbeb1252-ae79-46de-9bc9-8b53d3e95db1
+
+	measure 'Cpty MTM % of Limit' = DIVIDE ( [Cpty Positive MTM CHF], [Cpty Limit CHF] )
+		formatString: 0%
+		displayFolder: 14 Liquidity stress
+		lineageTag: 269885dd-cf78-4cd5-a7d4-d24fa41bc2d7
+
+	measure 'Cpty Look-Through % of Limit' = DIVIDE ( [Cpty Look-Through CHF], [Cpty Limit CHF] )
+		formatString: 0%
+		displayFolder: 14 Liquidity stress
+		lineageTag: 58405d10-f5c0-4c35-a769-a8db2bf4d298
+
+	measure 'Stress Headroom CHF m' = DIVIDE ( [Stress Headroom CHF], 1000000 )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: e39ae200-f689-466a-aac1-1e0480be8524
+
+	measure 'Stress Buffer Base CHF m' = DIVIDE ( [Stress Buffer Base CHF], 1000000 )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: 5da60418-4d61-4d2b-ba3a-1555ab8e1f25
+
+	measure 'Stress Buffer Combined CHF m' = DIVIDE ( [Stress Buffer Combined CHF], 1000000 )
+		formatString: #,0.0
+		displayFolder: 14 Liquidity stress
+		lineageTag: c622fb88-14f6-4c5b-801f-9ef7048e620e
+
 	partition _Measures = m
 		mode: import
 		source =

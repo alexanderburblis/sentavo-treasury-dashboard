@@ -10,7 +10,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["DimBank","MarketFXRates","MarketBenchmarkRates","FactMMFYield","FactTermDeposits","FactLiquidityPosition","FactFXDeals","FactDepositQuotes","FactCreditSpreads","FactCashForecast","FactBankIssues","FactBankFees","DimFund","DimCurrency","DimEntity","_Measures","DimScenario","FactTreasuryPnL","SecurityUserEntity","DimHedgePolicy","FactHedgeCoverage","FactFXHedges","FactHedgeValuation","FactFXExposureActual","DimBudgetRate","DimFacility","FactGuarantees","FactCovenantTest","DimFacilityLender","FactFacilityDrawings","FactFacilityUtilisation","DimPoolAccount","FactPoolSweeps","FactICBalance","FactICInterest","DimBankAccount","FactStatementArrival","FactReportedPosition","DimPerson","FactSignatory","FactEBankingUser","FactOnboarding","DimControl","FactControlTest","DataFile"]
+annotation PBI_QueryOrder = ["DimBank","MarketFXRates","MarketBenchmarkRates","FactMMFYield","FactTermDeposits","FactLiquidityPosition","FactFXDeals","FactDepositQuotes","FactCreditSpreads","FactCashForecast","FactBankIssues","FactBankFees","DimFund","DimCurrency","DimEntity","_Measures","DimScenario","FactTreasuryPnL","SecurityUserEntity","DimHedgePolicy","FactHedgeCoverage","FactFXHedges","FactHedgeValuation","FactFXExposureActual","DimBudgetRate","DimFacility","FactGuarantees","FactCovenantTest","DimFacilityLender","FactFacilityDrawings","FactFacilityUtilisation","DimPoolAccount","FactPoolSweeps","FactICBalance","FactICInterest","DimBankAccount","FactStatementArrival","FactReportedPosition","DimPerson","FactSignatory","FactEBankingUser","FactOnboarding","DimControl","FactControlTest","DimStressQuarter","DimStressScenario","DimLiquidityPolicy","FactStressTest","FactStressPath","FactStressBuffer","DimIssuer","FactMMFLookThrough","FactCounterpartyExposure","DataFile"]
 
 annotation PBI_ProTooling = ["DaxQueryView_Desktop","TMDLView_Desktop","DevMode"]
 
@@ -67,6 +67,15 @@ ref table FactHedgeValuation
 ref table FactFXHedges
 ref table FactHedgeCoverage
 ref table DimHedgePolicy
+ref table DimStressQuarter
+ref table DimStressScenario
+ref table DimLiquidityPolicy
+ref table FactStressTest
+ref table FactStressPath
+ref table FactStressBuffer
+ref table DimIssuer
+ref table FactMMFLookThrough
+ref table FactCounterpartyExposure
 
 ref role 'Entity CFO - Poland'
 ref role 'Entity CFO (dynamic)'

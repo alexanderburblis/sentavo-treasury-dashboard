@@ -1,0 +1,57 @@
+table DimStressQuarter
+	lineageTag: eed3bcf5-2ce8-4de8-b303-b2cc104a00a0
+
+	column QuarterEnd
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 10d6328e-273a-403f-aed4-496469f00ee9
+		summarizeBy: none
+		sourceColumn: QuarterEnd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TestDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 83ee8887-ff1b-413a-989c-cbec93d24645
+		summarizeBy: none
+		sourceColumn: TestDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column QuarterLabel
+		dataType: string
+		lineageTag: 5643beca-f9e4-40be-8d7c-9b727a5cce2a
+		summarizeBy: none
+		sortByColumn: QuarterSort
+		sourceColumn: QuarterLabel
+
+		annotation SummarizationSetBy = Automatic
+
+	column QuarterSort
+		dataType: int64
+		formatString: 0
+		lineageTag: c9cb0658-1c8f-490c-b003-2948f65c8370
+		summarizeBy: none
+		sourceColumn: QuarterSort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimStressQuarter = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="DimStressQuarter",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"QuarterEnd", type date}, {"TestDate", type date}, {"QuarterLabel", type text}, {"QuarterSort", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

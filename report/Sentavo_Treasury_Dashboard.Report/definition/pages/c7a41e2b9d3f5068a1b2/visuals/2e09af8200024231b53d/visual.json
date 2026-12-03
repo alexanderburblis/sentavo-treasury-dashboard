@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "2e09af8200024231b53d",
+  "position": {
+    "x": 1089,
+    "y": 14,
+    "z": 6000,
+    "height": 90,
+    "width": 172,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Banks Over Limit After Look-Through All Quarters"
+                }
+              },
+              "queryRef": "_Measures.Banks Over Limit After Look-Through All Quarters",
+              "nativeQueryRef": "Banks Over Limit After Look-Through All Quarters",
+              "displayName": "Over limit after look-through"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

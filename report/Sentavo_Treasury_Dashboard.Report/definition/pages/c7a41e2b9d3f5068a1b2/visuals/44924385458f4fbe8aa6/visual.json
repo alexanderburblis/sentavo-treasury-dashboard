@@ -1,0 +1,91 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "44924385458f4fbe8aa6",
+  "position": {
+    "x": 808,
+    "y": 408,
+    "z": 10000,
+    "height": 296,
+    "width": 456,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactStressBuffer"
+                    }
+                  },
+                  "Property": "Source"
+                }
+              },
+              "queryRef": "FactStressBuffer.Source",
+              "nativeQueryRef": "Source",
+              "displayName": "Source"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Stress Buffer Base CHF m"
+                }
+              },
+              "queryRef": "_Measures.Stress Buffer Base CHF m",
+              "nativeQueryRef": "Stress Buffer Base CHF m",
+              "displayName": "Base"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Stress Buffer Combined CHF m"
+                }
+              },
+              "queryRef": "_Measures.Stress Buffer Combined CHF m",
+              "nativeQueryRef": "Stress Buffer Combined CHF m",
+              "displayName": "Combined"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Liquidity sources before and after the combined stress (CHF m)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

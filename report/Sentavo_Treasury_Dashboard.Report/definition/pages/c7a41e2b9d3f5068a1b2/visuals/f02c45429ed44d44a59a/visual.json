@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "f02c45429ed44d44a59a",
+  "position": {
+    "x": 552,
+    "y": 14,
+    "z": 3000,
+    "height": 90,
+    "width": 172,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Stress Low Point Combined CHF"
+                }
+              },
+              "queryRef": "_Measures.Stress Low Point Combined CHF",
+              "nativeQueryRef": "Stress Low Point Combined CHF",
+              "displayName": "Low point, combined"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

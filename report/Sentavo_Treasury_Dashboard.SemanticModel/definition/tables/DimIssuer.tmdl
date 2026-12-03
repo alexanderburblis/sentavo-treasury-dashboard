@@ -1,0 +1,49 @@
+table DimIssuer
+	lineageTag: 4cb8ed97-6982-44f5-bc1b-206b97f361d3
+
+	column IssuerKey
+		dataType: string
+		lineageTag: b6048fa8-96a5-45f0-b2f5-eea78214d6f0
+		summarizeBy: none
+		sourceColumn: IssuerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column IssuerName
+		dataType: string
+		lineageTag: 0cb2f82c-1d23-4b2e-a11c-e5fcdc76cedc
+		summarizeBy: none
+		sourceColumn: IssuerName
+
+		annotation SummarizationSetBy = Automatic
+
+	column IssuerType
+		dataType: string
+		lineageTag: f8e50e86-b985-489d-8822-527f8e2b4216
+		summarizeBy: none
+		sourceColumn: IssuerType
+
+		annotation SummarizationSetBy = Automatic
+
+	column LinkedBankKey
+		dataType: string
+		lineageTag: 0054dd7c-45bb-4b13-8fca-83eb84f3a26e
+		summarizeBy: none
+		sourceColumn: LinkedBankKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimIssuer = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="DimIssuer",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"IssuerKey", type text}, {"IssuerName", type text}, {"IssuerType", type text}, {"LinkedBankKey", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

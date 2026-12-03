@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "f2f4d8a07be2444f8026",
+  "position": {
+    "x": 910,
+    "y": 14,
+    "z": 5000,
+    "height": 90,
+    "width": 172,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Stress Tests Below Reserve All Quarters"
+                }
+              },
+              "queryRef": "_Measures.Stress Tests Below Reserve All Quarters",
+              "nativeQueryRef": "Stress Tests Below Reserve All Quarters",
+              "displayName": "Tests below reserve (of 40)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

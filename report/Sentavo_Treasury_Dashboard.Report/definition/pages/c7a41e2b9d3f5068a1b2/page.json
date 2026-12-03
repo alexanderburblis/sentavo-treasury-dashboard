@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "c7a41e2b9d3f5068a1b2",
+  "displayName": "Liquidity Stress",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "d7db76450b8c423490ba",
+      "target": "b38276bfc2bc4fb4848e",
+      "type": "NoFilter"
+    }
+  ]
+}

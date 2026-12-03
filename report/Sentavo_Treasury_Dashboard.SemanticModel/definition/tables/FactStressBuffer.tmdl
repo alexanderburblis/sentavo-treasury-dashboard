@@ -1,0 +1,82 @@
+table FactStressBuffer
+	lineageTag: 3f78f1e1-8684-4bd4-987e-8a50f8361db0
+
+	column QuarterEnd
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 1d10387a-6784-4cea-9ee2-610f052656ec
+		summarizeBy: none
+		sourceColumn: QuarterEnd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TestDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 3b429691-8d14-479b-9a45-4fa3c6729325
+		summarizeBy: none
+		sourceColumn: TestDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ScenarioKey
+		dataType: string
+		lineageTag: 7ccfd52e-99cf-4511-86af-c09fc1f05c2b
+		summarizeBy: none
+		sourceColumn: ScenarioKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: 185a050d-043e-4835-99e7-b2c925dae0f1
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column AvailableWeek
+		dataType: int64
+		formatString: 0
+		lineageTag: b6660f78-b95b-4019-9157-f647ce9931ee
+		summarizeBy: none
+		sourceColumn: AvailableWeek
+
+		annotation SummarizationSetBy = Automatic
+
+	column Amount_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: f2b1a2af-92fd-42e2-aa61-0f4a4b6ecb4b
+		summarizeBy: sum
+		sourceColumn: Amount_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Stressed_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: bb8ec9dd-7177-4716-ab56-d0c1ab64cb66
+		summarizeBy: sum
+		sourceColumn: Stressed_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactStressBuffer = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactStressBuffer",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"QuarterEnd", type date}, {"TestDate", type date}, {"ScenarioKey", type text}, {"Source", type text}, {"AvailableWeek", Int64.Type}, {"Amount_CHF", type number}, {"Stressed_CHF", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

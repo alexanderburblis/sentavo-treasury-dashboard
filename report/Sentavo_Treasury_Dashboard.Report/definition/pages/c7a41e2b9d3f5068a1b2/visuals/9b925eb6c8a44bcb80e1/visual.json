@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "9b925eb6c8a44bcb80e1",
+  "position": {
+    "x": 373,
+    "y": 14,
+    "z": 2000,
+    "height": 90,
+    "width": 172,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Stress Minimum Reserve CHF"
+                }
+              },
+              "queryRef": "_Measures.Stress Minimum Reserve CHF",
+              "nativeQueryRef": "Stress Minimum Reserve CHF",
+              "displayName": "Minimum reserve"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

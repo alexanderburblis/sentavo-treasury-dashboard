@@ -1,0 +1,73 @@
+table FactMMFLookThrough
+	lineageTag: 24c8210a-c9e5-4f96-a098-38af348b1e83
+
+	column QuarterEnd
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: d85af9b9-a8dd-4f3b-b1cf-6e09deed09ff
+		summarizeBy: none
+		sourceColumn: QuarterEnd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TestDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: e81fc403-9188-451b-ac67-9129b949e238
+		summarizeBy: none
+		sourceColumn: TestDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FundKey
+		dataType: string
+		lineageTag: a0e27dea-95bb-4126-a245-7402074d897b
+		summarizeBy: none
+		sourceColumn: FundKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column IssuerKey
+		dataType: string
+		lineageTag: db63ab5c-19ac-4c0c-801d-88b539d5a32e
+		summarizeBy: none
+		sourceColumn: IssuerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Share
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 5da3ee56-54bc-4fa8-8daa-5cff0e4b3357
+		summarizeBy: none
+		sourceColumn: Share
+
+		annotation SummarizationSetBy = Automatic
+
+	column Exposure_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: c1456c53-7148-48eb-acdc-eec711f17726
+		summarizeBy: sum
+		sourceColumn: Exposure_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactMMFLookThrough = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactMMFLookThrough",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"QuarterEnd", type date}, {"TestDate", type date}, {"FundKey", type text}, {"IssuerKey", type text}, {"Share", type number}, {"Exposure_CHF", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

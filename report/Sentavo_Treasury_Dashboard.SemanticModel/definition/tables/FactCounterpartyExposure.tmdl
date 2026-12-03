@@ -1,0 +1,118 @@
+table FactCounterpartyExposure
+	lineageTag: e6f43758-4654-4bb3-b24b-26f2552acbc4
+
+	column QuarterEnd
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 80e7d327-a6c8-4518-9191-32fb1b8980d6
+		summarizeBy: none
+		sourceColumn: QuarterEnd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TestDate
+		dataType: dateTime
+		formatString: dd.mm.yyyy
+		lineageTag: 6caca769-79e7-4857-b963-18a2755818ee
+		summarizeBy: none
+		sourceColumn: TestDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column BankKey
+		dataType: string
+		lineageTag: 37d243cc-29c0-4bf5-8eae-d002d4b88bf9
+		summarizeBy: none
+		sourceColumn: BankKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Direct_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 3616dba8-ef1c-417c-98a0-e21d8e781776
+		summarizeBy: sum
+		sourceColumn: Direct_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column PositiveMTM_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 233ebc0b-206d-4534-806f-31f5cd815aea
+		summarizeBy: sum
+		sourceColumn: PositiveMTM_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column LookThrough_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 2e4693a6-ac27-4488-91c4-b68d9125921b
+		summarizeBy: sum
+		sourceColumn: LookThrough_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Total_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 927d4f57-2a44-42f4-8e51-7c82b6832baf
+		summarizeBy: sum
+		sourceColumn: Total_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Limit_CHF
+		dataType: double
+		formatString: #,0
+		lineageTag: 9917b808-47f8-4e29-b86b-70c0295eeef2
+		summarizeBy: sum
+		sourceColumn: Limit_CHF
+
+		annotation SummarizationSetBy = Automatic
+
+	column DirectUtilisation
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 96770184-d88e-4ac1-b906-9a60cd4075fe
+		summarizeBy: none
+		sourceColumn: DirectUtilisation
+
+		annotation SummarizationSetBy = Automatic
+
+	column TotalUtilisation
+		dataType: double
+		formatString: 0.0%
+		lineageTag: a758254b-f7da-4869-afcf-125cbb35b668
+		summarizeBy: none
+		sourceColumn: TotalUtilisation
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 2ebb6553-6845-4103-b301-a48f95b1ea70
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactCounterpartyExposure = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="FactCounterpartyExposure",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"QuarterEnd", type date}, {"TestDate", type date}, {"BankKey", type text}, {"Direct_CHF", type number}, {"PositiveMTM_CHF", type number}, {"LookThrough_CHF", type number}, {"Total_CHF", type number}, {"Limit_CHF", type number}, {"DirectUtilisation", type number}, {"TotalUtilisation", type number}, {"Status", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

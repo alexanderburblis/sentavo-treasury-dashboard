@@ -1,0 +1,94 @@
+table DimStressScenario
+	lineageTag: f8eb82ca-82a2-404d-ab9a-187fb07bc225
+
+	column ScenarioKey
+		dataType: string
+		lineageTag: f7ca25c3-fd72-4043-804b-e2acd1cf9fcb
+		summarizeBy: none
+		sourceColumn: ScenarioKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ScenarioName
+		dataType: string
+		lineageTag: 61d6b7ea-8b10-4d6f-b2bb-c67cfe9d0bf6
+		summarizeBy: none
+		sortByColumn: ScenarioSort
+		sourceColumn: ScenarioName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReceiptsFactor
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 56f20dd3-cfd8-4f78-b49d-1dd911261359
+		summarizeBy: none
+		sourceColumn: ReceiptsFactor
+
+		annotation SummarizationSetBy = Automatic
+
+	column BankFailure
+		dataType: string
+		lineageTag: a3ce7adb-b36c-4b1c-a237-7777fd4a80e5
+		summarizeBy: none
+		sourceColumn: BankFailure
+
+		annotation SummarizationSetBy = Automatic
+
+	column CHFAppreciation
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 56003080-9c87-483b-b31a-b7f7a8a7e199
+		summarizeBy: none
+		sourceColumn: CHFAppreciation
+
+		annotation SummarizationSetBy = Automatic
+
+	column VNAVGated
+		dataType: string
+		lineageTag: 9b818bee-db44-4aca-bfb7-a252b9fe512c
+		summarizeBy: none
+		sourceColumn: VNAVGated
+
+		annotation SummarizationSetBy = Automatic
+
+	column LVNAVFee
+		dataType: double
+		formatString: 0.0%
+		lineageTag: abba1f31-6312-4178-b964-c73360ebe1d2
+		summarizeBy: none
+		sourceColumn: LVNAVFee
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: 5ce4ada9-b596-4621-a626-42caa541fe7a
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column ScenarioSort
+		dataType: int64
+		formatString: 0
+		lineageTag: 76ee6708-c400-4f03-a812-12f844ec3d58
+		summarizeBy: none
+		sourceColumn: ScenarioSort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimStressScenario = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				    Sheet = Source{[Item="DimStressScenario",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ScenarioKey", type text}, {"ScenarioName", type text}, {"ReceiptsFactor", type number}, {"BankFailure", type text}, {"CHFAppreciation", type number}, {"VNAVGated", type text}, {"LVNAVFee", type number}, {"Description", type text}, {"ScenarioSort", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
